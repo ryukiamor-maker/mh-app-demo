@@ -1,12 +1,12 @@
 {
-  "name": "MH App · 交互演示",
-  "short_name": "MH App",
+  "name": "Shokz MH · 交互演示",
+  "short_name": "Shokz MH",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#fffaf6",
+  "theme_color": "#ff9860",
   "icons": [
     {
       "src": "apple-touch-icon.png",

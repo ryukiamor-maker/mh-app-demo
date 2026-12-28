@@ -149,15 +149,15 @@ SOFTWARE.
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#ffad7a">
+<meta name="theme-color" content="#ff9860">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="MH App">
+<meta name="apple-mobile-web-app-title" content="Shokz MH">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>MH App · 交互演示</title>
+<title>Shokz MH · 交互演示</title>
 <style>#phone-app {
   height: 100%;
   position: relative;
@@ -2330,11 +2330,12 @@ SOFTWARE.
   margin-top: 3px;
 }
 :root {
-  --ink: #212225;
+  --ink: #14161a;
   --mute: #73767e;
-  --border: #e9e9eb;
-  --flame: #fa581e;
-  --soft: #fff0e8;
+  --border: #eae9e7;
+  --flame: #ff6008;
+  --flame-light: #ff7a3d;
+  --soft: #fff1e8;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -2446,49 +2447,22 @@ summary,
   z-index: 5;
   background: white;
 }
-.mark {
-  width: 35px;
-  height: 35px;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #ff783a, #f3450b);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  box-shadow:
-    inset 0 1px 1px #fff4,
-    0 2px 5px #ce3a0612;
-}
-.mark i {
+.shokz-logo {
   display: block;
-  background: white;
-  width: 2.6px;
-  height: 7px;
-  border-radius: 4px;
-  transform: skew(-10deg);
-}
-.mark i:nth-child(2) {
-  height: 16px;
-}
-.mark i:nth-child(3) {
-  height: 23px;
-}
-.mark i:nth-child(4) {
-  height: 13px;
-}
-.brand h1 {
-  font-size: 20px;
-  letter-spacing: -0.65px;
-  font-weight: 680;
-  margin: 0 18px 0 11px;
+  width: 92px;
+  height: 36px;
+  color: var(--flame);
+  fill: currentColor;
+  stroke: none;
+  margin-right: 16px;
 }
 .brand span {
-  font-size: 15px;
-  border-left: 1px solid #ddd;
-  padding-left: 17px;
+  font-size: 14.5px;
+  border-left: 1px solid #e2e0dd;
+  padding-left: 16px;
   line-height: 18px;
-  color: #575960;
-  font-weight: 500;
+  color: #4f525a;
+  font-weight: 520;
 }
 .mast-actions {
   gap: 18px;
@@ -2715,9 +2689,9 @@ kbd {
   place-items: center;
   background: radial-gradient(
     90% 80% at 50% 20%,
-    #f6f8fc 0%,
-    #eef1f7 68%,
-    #e8ecf4 100%
+    #faf9f8 0%,
+    #f3f1ef 68%,
+    #eceae6 100%
   );
 }
 .phone {
@@ -3159,7 +3133,7 @@ dialog button:last-child {
 #phone-app {
   border-radius: 48px;
   background:
-    radial-gradient(125% 36% at 50% -14%, #dbeaff 0%, #f3f7ff 46%, #ffffff 88%),
+    radial-gradient(125% 36% at 50% -14%, #ffe5d3 0%, #fff6f0 46%, #ffffff 88%),
     #ffffff;
   font-family: inherit;
   color: #14161a;
@@ -3178,7 +3152,7 @@ dialog button:last-child {
     border-radius 0.36s var(--drawer);
 }
 #phone-app.sheet-open {
-  background-color: #eceff5;
+  background-color: #f0edea;
 }
 #phone-app.sheet-open .surface {
   transform: scale(0.964);
@@ -3306,9 +3280,9 @@ dialog button:last-child {
   background:
     radial-gradient(
       128% 54% at 50% -10%,
-      #ff9452 0%,
-      #ffbe8c 32%,
-      #ffe5d2 62%,
+      #ff7a3d 0%,
+      #ffae7c 32%,
+      #ffe2ce 62%,
       #ffffff 92%
     ),
     #ffffff;
@@ -3317,9 +3291,9 @@ dialog button:last-child {
   background:
     radial-gradient(
       125% 46% at 50% -12%,
-      #f8be56 0%,
-      #fce0a2 35%,
-      #fff5de 66%,
+      #ff8642 0%,
+      #ffbe92 35%,
+      #ffece0 66%,
       #ffffff 94%
     ),
     #ffffff;
@@ -3330,10 +3304,10 @@ dialog button:last-child {
 #phone-app[data-page="overview"] {
   background:
     radial-gradient(
-      128% 46% at 50% -12%,
-      #7cbaff 0%,
-      #c0dfff 34%,
-      #eaf4ff 64%,
+      128% 44% at 50% -12%,
+      #ff8e52 0%,
+      #ffc39d 34%,
+      #ffefe5 64%,
       #ffffff 94%
     ),
     #ffffff;
@@ -3492,12 +3466,12 @@ dialog button:last-child {
   justify-content: center;
 }
 #phone-app .shortcut-badge.coral {
-  background: linear-gradient(145deg, #fff0e7, #ffe0cf);
-  color: #f45218;
+  background: linear-gradient(145deg, #fff1e8, #ffdfd0);
+  color: #ff6008;
 }
 #phone-app .shortcut-badge.amber {
-  background: linear-gradient(145deg, #fff5df, #ffe5b3);
-  color: #e47a0b;
+  background: #14161a;
+  color: #ff7a3d;
 }
 #phone-app .shortcut-badge svg {
   width: 21px;
@@ -3663,10 +3637,10 @@ dialog button:last-child {
   font-weight: 620;
 }
 #phone-app .dev-modes button.selected > span {
-  background: linear-gradient(140deg, #ff7b42, #f54e16);
+  background: linear-gradient(140deg, #ff7a3d, #ff6008);
   border-color: transparent;
   color: white;
-  box-shadow: 0 6px 14px -4px rgba(245, 78, 22, 0.42);
+  box-shadow: 0 6px 14px -4px rgba(255, 96, 8, 0.42);
 }
 #phone-app .dev-row {
   font-size: 14.5px;
@@ -3768,8 +3742,8 @@ dialog button:last-child {
   color: #ffffff;
 }
 .phone-badge {
-  background: rgba(55, 124, 246, 0.12);
-  color: #2563eb;
+  background: #fff1e8;
+  color: #e85000;
 }
 #phone-app .dev-primary,
 #phone-app .dev-secondary,
@@ -3844,16 +3818,16 @@ dialog button:last-child {
 #phone-app .overview-entry {
   background:
     radial-gradient(
-      95% 140% at 88% 10%,
-      rgba(255, 255, 255, 0.36),
-      transparent 55%
+      85% 150% at 92% 10%,
+      rgba(255, 122, 61, 0.48),
+      transparent 56%
     ),
     radial-gradient(
-      80% 110% at 12% 100%,
-      rgba(176, 218, 255, 0.45),
+      65% 110% at 10% 100%,
+      rgba(255, 96, 8, 0.24),
       transparent 60%
     ),
-    linear-gradient(135deg, #529eff 0%, #377cf6 56%, #64aeff 100%) !important;
+    linear-gradient(135deg, #1d1f25 0%, #111216 100%) !important;
   color: white;
   font-size: 16px !important;
   font-weight: 620;
@@ -3861,8 +3835,11 @@ dialog button:last-child {
   padding: 19px 20px !important;
   margin: 2px 0 14px;
   box-shadow:
-    0 12px 28px -10px rgba(55, 124, 246, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 14px 30px -12px rgba(20, 22, 26, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+#phone-app .overview-entry span svg {
+  color: #ff7a3d;
 }
 #phone-app .segmented {
   background: rgba(255, 255, 255, 0.62);
@@ -4050,7 +4027,7 @@ dialog button:last-child {
   transition: transform 0.22s var(--ease-out);
 }
 #phone-app .chart-col.selected .chart-bar {
-  background: linear-gradient(180deg, #5da9ff 0%, #377cf6 100%) !important;
+  background: linear-gradient(180deg, #ff7a3d 0%, #ff6008 100%) !important;
   border-color: transparent !important;
 }
 #phone-app .check-circle.done,
@@ -4187,7 +4164,7 @@ dialog button:last-child {
   background:
     radial-gradient(
       110% 130px at 50% -20px,
-      rgba(124, 186, 255, 0.2),
+      rgba(255, 122, 61, 0.16),
       transparent 82%
     ),
     #ffffff;
@@ -4372,9 +4349,9 @@ dialog button:last-child {
   border-radius: 999px;
   background: linear-gradient(
       to right,
-      #ffae62 0%,
-      var(--flame) var(--progress),
-      #e6eaf0 var(--progress)
+      #ff9a62 0%,
+      #ff6008 var(--progress),
+      #ebe8e5 var(--progress)
     )
     no-repeat center/100% 7px;
 }
@@ -4632,7 +4609,10 @@ dialog button:last-child {
 </head>
 <body>
 <header class="mast">
-  <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><h1>MH App</h1><span>交互演示</span></div>
+  <div class="brand">
+    <svg class="shokz-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100.495 40" role="img" aria-label="SHOKZ"><g transform="translate(-160.907 -244.637)"><path d="M170.908,279.419l-2.259-.164c-1.7-.146-2.184-.534-2.184-1.59,0-.745.422-1.679,3.1-1.626a36.98,36.98,0,0,1,7.684,1.089l.4-4.892a33.145,33.145,0,0,0-8.087-.939c-5.334,0-8.6,1.756-8.627,6.234-.027,4.586,2.418,5.774,7.974,6.178,2.17.158,4.088.371,4.088,2,0,1.186-.878,1.5-3.435,1.429a39.647,39.647,0,0,1-8.268-1.313l-.386,5a28.485,28.485,0,0,0,8.654,1.2c7.879,0,8.685-3.6,8.685-6.353C178.246,281.821,176.9,280.029,170.908,279.419Z" transform="translate(0 -17.03)"/><path d="M409.594,276.324v-4.572H393.537v4.736h9.008v.164l-9.634,10.912v4.6h16.683v-4.736h-9.77v-.164Z" transform="translate(-148.192 -17.32)"/><path d="M285.371,270.963c-5.841,0-9.089,1.166-9.5,7.528a49.474,49.474,0,0,0,0,5.925c.583,6.3,3.615,7.529,9.5,7.529s8.915-1.233,9.5-7.529a49.667,49.667,0,0,0,0-5.925C294.46,272.129,291.212,270.963,285.371,270.963Zm3.868,12.852c-.159,2.962-1.013,3.367-3.86,3.367s-3.585-.438-3.859-3.367a40.467,40.467,0,0,1,0-4.748c.171-3,1.012-3.341,3.859-3.341s3.689.342,3.86,3.341C289.321,280.509,289.3,282.715,289.239,283.815Z" transform="translate(-73.378 -16.816)"/><path d="M235.446,292.164V271.752H230v7.674h-7.1v-7.674h-5.443v20.412H222.9v-8H230v8Z" transform="translate(-36.121 -17.32)"/><path d="M355.323,271.752h-6.586l-5.33,7.882h-.578v-7.882h-5.443v20.412h5.443v-8.127h.578l5.747,8.127H355.9l-7.775-10.71Z" transform="translate(-112.726 -17.32)"/><path d="M278.287,341.865c-2.542,0-8.544,0-12.664-4.174l-.945,1.018c3.161,3.463,7.828,5.363,13.619,5.363s10.468-1.914,13.634-5.333l-.974-1.052C286.836,341.865,280.835,341.865,278.287,341.865Z" transform="translate(-66.284 -59.435)"/><path d="M267.743,249.269c3.415-2.148,7.423-2.426,10.536-2.426s7.126.278,10.536,2.426a12.3,12.3,0,0,1,2.133,1.69l.95-1.023a16.294,16.294,0,0,0-1.865-1.7,20.988,20.988,0,0,0-23.493,0,16.15,16.15,0,0,0-1.875,1.715l.945,1.013A12.3,12.3,0,0,1,267.743,249.269Z" transform="translate(-66.275)"/><path d="M283.7,333.108c4.637,0,8.242-1.452,10.584-4.155l-1.344-1.447c-2.085,2.245-5.295,2.845-9.25,2.845s-7.17-.6-9.25-2.845l-1.305,1.4C275.466,331.656,279.046,333.108,283.7,333.108Z" transform="translate(-71.684 -52.932)"/><path d="M292.665,259.619a13.893,13.893,0,0,0-8.976-2.645h-.016a13.892,13.892,0,0,0-8.975,2.645,11.273,11.273,0,0,0-1.578,1.49l1.305,1.408c2.238-2.336,5.686-2.78,9.256-2.781s7.018.446,9.256,2.781l1.305-1.408A11.294,11.294,0,0,0,292.665,259.619Z" transform="translate(-71.675 -7.88)"/></g></svg>
+    <span>MH 交互演示</span>
+  </div>
   <div class="mast-actions">
     <button class="tool" data-reset><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" overflow="visible" class="kubai-icon kubai-line kubai-icon-rotate-ccw" aria-hidden="true"><g><g><path d="M4.484 9.966A8.25 8.25 0 1 0 7.518 5.992" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></g><g><path d="M11.148 7.274L7.518 5.992L8.8 2.362" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg><span>重置演示</span></button>
     <button class="tool focus-btn" data-focus><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" overflow="visible" class="kubai-icon kubai-line kubai-icon-maximize" aria-hidden="true"><g><g><path d="M10 3L3 3L3 10M3 3L10.25 10.25" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></g><g><path d="M14 21L21 21L21 14M21 21L13.75 13.75" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg><span>专注模式</span></button>

@@ -1,7 +1,7 @@
 #phone-app {
   border-radius: 48px;
   background:
-    radial-gradient(125% 36% at 50% -14%, #dbeaff 0%, #f3f7ff 46%, #ffffff 88%),
+    radial-gradient(125% 36% at 50% -14%, #ffe5d3 0%, #fff6f0 46%, #ffffff 88%),
     #ffffff;
   font-family: inherit;
   color: #14161a;
@@ -20,7 +20,7 @@
     border-radius 0.36s var(--drawer);
 }
 #phone-app.sheet-open {
-  background-color: #eceff5;
+  background-color: #f0edea;
 }
 #phone-app.sheet-open .surface {
   transform: scale(0.964);
@@ -148,9 +148,9 @@
   background:
     radial-gradient(
       128% 54% at 50% -10%,
-      #ff9452 0%,
-      #ffbe8c 32%,
-      #ffe5d2 62%,
+      #ff7a3d 0%,
+      #ffae7c 32%,
+      #ffe2ce 62%,
       #ffffff 92%
     ),
     #ffffff;
@@ -159,9 +159,9 @@
   background:
     radial-gradient(
       125% 46% at 50% -12%,
-      #f8be56 0%,
-      #fce0a2 35%,
-      #fff5de 66%,
+      #ff8642 0%,
+      #ffbe92 35%,
+      #ffece0 66%,
       #ffffff 94%
     ),
     #ffffff;
@@ -172,10 +172,10 @@
 #phone-app[data-page="overview"] {
   background:
     radial-gradient(
-      128% 46% at 50% -12%,
-      #7cbaff 0%,
-      #c0dfff 34%,
-      #eaf4ff 64%,
+      128% 44% at 50% -12%,
+      #ff8e52 0%,
+      #ffc39d 34%,
+      #ffefe5 64%,
       #ffffff 94%
     ),
     #ffffff;
@@ -334,12 +334,12 @@
   justify-content: center;
 }
 #phone-app .shortcut-badge.coral {
-  background: linear-gradient(145deg, #fff0e7, #ffe0cf);
-  color: #f45218;
+  background: linear-gradient(145deg, #fff1e8, #ffdfd0);
+  color: #ff6008;
 }
 #phone-app .shortcut-badge.amber {
-  background: linear-gradient(145deg, #fff5df, #ffe5b3);
-  color: #e47a0b;
+  background: #14161a;
+  color: #ff7a3d;
 }
 #phone-app .shortcut-badge svg {
   width: 21px;
@@ -505,10 +505,10 @@
   font-weight: 620;
 }
 #phone-app .dev-modes button.selected > span {
-  background: linear-gradient(140deg, #ff7b42, #f54e16);
+  background: linear-gradient(140deg, #ff7a3d, #ff6008);
   border-color: transparent;
   color: white;
-  box-shadow: 0 6px 14px -4px rgba(245, 78, 22, 0.42);
+  box-shadow: 0 6px 14px -4px rgba(255, 96, 8, 0.42);
 }
 #phone-app .dev-row {
   font-size: 14.5px;
@@ -610,8 +610,8 @@
   color: #ffffff;
 }
 .phone-badge {
-  background: rgba(55, 124, 246, 0.12);
-  color: #2563eb;
+  background: #fff1e8;
+  color: #e85000;
 }
 #phone-app .dev-primary,
 #phone-app .dev-secondary,
@@ -686,16 +686,16 @@
 #phone-app .overview-entry {
   background:
     radial-gradient(
-      95% 140% at 88% 10%,
-      rgba(255, 255, 255, 0.36),
-      transparent 55%
+      85% 150% at 92% 10%,
+      rgba(255, 122, 61, 0.48),
+      transparent 56%
     ),
     radial-gradient(
-      80% 110% at 12% 100%,
-      rgba(176, 218, 255, 0.45),
+      65% 110% at 10% 100%,
+      rgba(255, 96, 8, 0.24),
       transparent 60%
     ),
-    linear-gradient(135deg, #529eff 0%, #377cf6 56%, #64aeff 100%) !important;
+    linear-gradient(135deg, #1d1f25 0%, #111216 100%) !important;
   color: white;
   font-size: 16px !important;
   font-weight: 620;
@@ -703,8 +703,11 @@
   padding: 19px 20px !important;
   margin: 2px 0 14px;
   box-shadow:
-    0 12px 28px -10px rgba(55, 124, 246, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 14px 30px -12px rgba(20, 22, 26, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+#phone-app .overview-entry span svg {
+  color: #ff7a3d;
 }
 #phone-app .segmented {
   background: rgba(255, 255, 255, 0.62);
@@ -892,7 +895,7 @@
   transition: transform 0.22s var(--ease-out);
 }
 #phone-app .chart-col.selected .chart-bar {
-  background: linear-gradient(180deg, #5da9ff 0%, #377cf6 100%) !important;
+  background: linear-gradient(180deg, #ff7a3d 0%, #ff6008 100%) !important;
   border-color: transparent !important;
 }
 #phone-app .check-circle.done,
@@ -1029,7 +1032,7 @@
   background:
     radial-gradient(
       110% 130px at 50% -20px,
-      rgba(124, 186, 255, 0.2),
+      rgba(255, 122, 61, 0.16),
       transparent 82%
     ),
     #ffffff;
@@ -1214,9 +1217,9 @@
   border-radius: 999px;
   background: linear-gradient(
       to right,
-      #ffae62 0%,
-      var(--flame) var(--progress),
-      #e6eaf0 var(--progress)
+      #ff9a62 0%,
+      #ff6008 var(--progress),
+      #ebe8e5 var(--progress)
     )
     no-repeat center/100% 7px;
 }
