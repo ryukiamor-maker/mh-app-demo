@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#fffaf6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MH App">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>MH App · 交互演示</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header class="mast">
+  <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><h1>MH App</h1><span>交互演示</span></div>
+  <div class="mast-actions">
+    <button class="tool" data-reset>^RotateCcw^<span>重置演示</span></button>
+    <button class="tool focus-btn" data-focus>^Maximize^<span>专注模式</span></button>
+  </div>
+</header>
+<main class="desk">
+  <button id="veil" aria-label="关闭侧栏"></button>
+  <aside class="left wing" aria-label="功能导航">
+    <div class="wing-top"><h2>功能导航</h2><button class="tool" data-tree-expand="all" title="全部展开" aria-label="全部展开">^ChevronsUpDown^</button><button class="tool dismiss" data-close title="关闭">^X^</button></div>
+    <div class="search">^Search^<input id="tree-search" type="search" autocomplete="off" placeholder="搜索功能" aria-label="搜索功能"><kbd>⌘ K</kbd></div>
+    <nav class="structure-tree" id="structure-tree"></nav>
+    <div class="legend"><i></i>可跳转页面<i></i>功能说明</div>
+  </aside>
+  <section class="stage" aria-label="交互预览">
+    <div class="phone"><div class="keys"></div><div id="phone-app"></div></div>
+    <div class="stage-tools"><button class="tool" data-open="left" title="功能导航">^PanelLeft^</button><button class="tool" data-open="right" title="页面说明">^PanelRight^</button></div>
+  </section>
+  <aside class="right wing" aria-label="页面说明">
+    <div class="wing-top"><div class="doc-tabs"><button class="chosen" data-doc="detail">页面说明</button><button data-doc="trail">浏览路径</button></div><button class="tool" data-close aria-label="关闭页面说明" title="关闭页面说明">^PanelRightClose^</button></div>
+    <div id="docs-panel"></div>
+  </aside>
+</main>
+<dialog id="reset"><h2>重置演示？</h2><p>设备设置、记录和待办将恢复为初始示例，当前修改会丢失。</p><form method="dialog"><button value="cancel" autofocus>取消</button><button value="reset">重置演示</button></form></dialog>
+<script>__JS__</script>
+</body>
+</html>

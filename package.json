@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "lucide": "^1.96.0",
+    "morphdom": "^2.7.8",
+    "motion": "^15.0.3"
+  },
+  "name": "mh-studio",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs"
+  }
+}
