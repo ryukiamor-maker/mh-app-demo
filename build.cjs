@@ -4,7 +4,7 @@ const fs = require("fs"),
 
 const read = (name) => fs.readFileSync(name, "utf8");
 
-// Complete 1:1 mapping from semantic MH icon names to Kubai Icons (line style)
+// Static Kubai Icons (line style) — supports both outline (线性) and fill (面性) variants with zero icon animations
 const KUBAI_MAP = {
   Bell: "bell",
   Settings: "settings",
@@ -38,8 +38,8 @@ const KUBAI_MAP = {
   Pause: "pause",
   SkipBack: "skip-back",
   SkipForward: "skip-forward",
-  ChartNoAxesColumn: "chart-column-increasing",
-  ChartColumn: "chart-bar",
+  ChartNoAxesColumn: "chart-histogram",
+  ChartColumn: "chart-histogram",
   Tags: "tags",
   UserRound: "user-round",
   FileText: "file-text",
@@ -74,53 +74,77 @@ const KUBAI_MAP = {
   All: "layout-grid",
 };
 
+// Icons that are used in solid/面性 ("fill") variant in the UI
+const SOLID_KEYS = new Set([
+  "Headphones",
+  "ChartNoAxesColumn",
+  "ChartColumn",
+  "UserRound",
+  "Metronome",
+  "AudioLines",
+  "BookOpen",
+  "Disc3",
+  "Volume2",
+  "Vibrate",
+  "SlidersVertical",
+  "Play",
+  "Pause",
+  "SkipBack",
+  "SkipForward",
+  "Star",
+  "Mic",
+  "Heart",
+  "Sparkles",
+  "CircleCheck",
+  "CircleAlert",
+  "Target",
+  "ListTodo",
+  "Bell",
+  "Settings",
+  "Lightbulb",
+  "CalendarCheck",
+  "Trash2",
+  "FileText",
+]);
+
+function stripAnimAttrs(svg) {
+  return svg
+    .replace(/\s+pathLength="1"/g, "")
+    .replace(/\s+data-l="[^"]*"/g, "");
+}
+
 async function build() {
   const { toSvg } = await import("kubai-icons");
-  const shellArt = {};
+  const artOutline = {};
+  const artFill = {};
+
   for (const [key, slug] of Object.entries(KUBAI_MAP)) {
     const mod = await import(`kubai-icons/line/icons/${slug}`);
-    shellArt[key] = toSvg(mod.default, {
-      size: 24,
-      strokeWidth: 1.9,
-      variant: "outline",
-    }).replace("<svg ", `<svg data-k-name="${key}" data-k-var="outline" `);
-  }
+    const out = stripAnimAttrs(
+      toSvg(mod.default, { size: 24, strokeWidth: 1.85, variant: "outline" }),
+    );
+    artOutline[key] = out;
 
-  const imports = Object.entries(KUBAI_MAP)
-    .map(([k, slug]) => `import _ki_${k} from 'kubai-icons/line/icons/${slug}';`)
-    .join("\n");
-  const dict = `const KUBAI = { ${Object.keys(KUBAI_MAP)
-    .map((k) => `${k}: _ki_${k}`)
-    .join(", ")} };`;
+    if (SOLID_KEYS.has(key)) {
+      const solid = stripAnimAttrs(
+        toSvg(mod.default, { size: 24, strokeWidth: 2, variant: "fill" }),
+      );
+      artFill[key] = solid;
+    }
+  }
 
   const kubaiHelper = `
-import { toSvg as _kubaiSvg, animate as _kubaiAnim, bindTrigger as _kubaiBind, triggerHost as _kubaiHost } from 'kubai-icons';
-${imports}
-${dict}
-const _kubaiBound = new WeakSet();
-const glyph = (name, opts) => {
-  const key = KUBAI[name] ? name : 'CircleDot';
-  const def = KUBAI[key];
-  const variant = typeof opts === 'string' ? opts : (opts?.variant || 'outline');
-  const strokeWidth = (typeof opts === 'object' && opts?.strokeWidth) || (variant === 'solid-tint' ? 1.95 : 1.9);
-  return _kubaiSvg(def, { size: 24, strokeWidth, variant }).replace('<svg ', '<svg data-k-name="' + key + '" data-k-var="' + variant + '" ');
+const _KO = ${JSON.stringify(artOutline)};
+const _KF = ${JSON.stringify(artFill)};
+let _kid = 0;
+const glyph = (name, variant = 'outline') => {
+  const solid = variant === 'fill' || variant === 'solid';
+  const raw = (solid && _KF[name]) || _KO[name] || _KO.CircleDot;
+  if (!raw.includes('id="')) return raw;
+  const n = ++_kid;
+  return raw.replace(/id="([^"]+)"/g, (_, id) => 'id="' + id + '-' + n + '"')
+            .replace(/url\\(#([^)]+)\\)/g, (_, id) => 'url(#' + id + '-' + n + ')');
 };
-const hydrateKubai = (root = document) => {
-  if (!root || !root.querySelectorAll) return;
-  for (const svg of root.querySelectorAll('svg.kubai-icon[data-k-name]')) {
-    if (_kubaiBound.has(svg)) continue;
-    _kubaiBound.add(svg);
-    const def = KUBAI[svg.dataset.kName];
-    if (!def) continue;
-    const variant = svg.dataset.kVar || 'outline';
-    const host = _kubaiHost(svg, def, 'auto');
-    if (!host) continue;
-    const ctrl = _kubaiAnim(svg, def, { variant });
-    svg.kubai = ctrl;
-    _kubaiBind(host, ctrl, def);
-  }
-};
-window.hydrateKubai = hydrateKubai;
 `;
 
   const files = ["data", "shell", "device", "map", "records", "interactions"];
@@ -138,8 +162,7 @@ window.hydrateKubai = hydrateKubai;
     ";\n" +
     kubaiHelper +
     "\n" +
-    js +
-    "\n;hydrateKubai(document);\n";
+    js;
 
   const bundle = esbuild.buildSync({
     stdin: { contents: source, resolveDir: process.cwd() },
@@ -151,7 +174,6 @@ window.hydrateKubai = hydrateKubai;
     legalComments: "inline",
   }).outputFiles[0].text;
 
-  // Refresh third-party credits to include kubai-icons (replacing lucide)
   const kubaiLic = fs.existsSync(path.join("node_modules", "kubai-icons", "LICENSE"))
     ? "kubai-icons\n" + read(path.join("node_modules", "kubai-icons", "LICENSE"))
     : "";
@@ -168,7 +190,7 @@ window.hydrateKubai = hydrateKubai;
     "\n-->\n" +
     read("shell.html")
       .replace("<!doctype html>", "")
-      .replace(/\^(\w+)\^/g, (_, n) => shellArt[n] || shellArt.CircleDot)
+      .replace(/\^(\w+)\^/g, (_, n) => artOutline[n] || artOutline.CircleDot)
       .replace(
         "__CSS__",
         () => read("base.css") + read("studio.css") + read("app.css"),

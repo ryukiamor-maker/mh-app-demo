@@ -229,21 +229,6 @@ function wireGestures() {
   app.addEventListener("click", (e) => {
     if (e.target.matches(".dev-overlay"))
       e.target.querySelector(".dev-dialog-close")?.click();
-    // Crisp tactile micro-pop on todo check & favorite toggle
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const pop = e.target.closest(".check-circle, .favorite");
-      if (pop) {
-        pop.getAnimations().forEach((a) => a.cancel());
-        pop.animate(
-          [
-            { transform: "scale(0.86)" },
-            { transform: "scale(1.12)", offset: 0.52 },
-            { transform: "scale(1)" },
-          ],
-          { duration: 220, easing: "cubic-bezier(0.23,1,0.32,1)" },
-        );
-      }
-    }
   });
   app.addEventListener("input", (e) => {
     const input = e.target;

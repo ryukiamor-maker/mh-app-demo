@@ -473,7 +473,7 @@
       .map(([p, i, l]) =>
         btn(
           "nav",
-          icon(i, active === p ? "solid-tint" : "outline") + l,
+          icon(i, "fill") + l,
           active === p ? "active" : "",
           `data-page="${p}"`,
         ),
@@ -524,7 +524,7 @@
       body:
         btn(
           "nav",
-          `<span>${icon("chart")}运动总览</span>${icon("next")}`,
+          `<span>${icon("chart", "fill")}运动总览</span>${icon("next")}`,
           "overview-entry",
           'data-page="overview"',
         ) +
@@ -648,7 +648,7 @@
       details += `<div>${metric("总步数", `${s.steps}<small>步</small>`)}${btn("metric-mode", `${m.steps ? "最高" : "平均"} ${m.steps ? s.cadence + 16 : s.cadence} 步/分 ${icon("swap")}`, "steps-switch", 'data-metric="steps"')}<div class="demo-small">每分钟步数 · 演示口径</div></div>`;
     return {
       header: nav(s.name, undefined, favorite("sports", s)),
-      body: `${!swim && s.name === "室外跑" ? `<div class="route-map"><img data-art="map" alt="原设计稿中的运动路线地图">${btn("map-open", "展开地图", "map-open", 'aria-label="展开地图"')}${s.notes[0] ? btn("map-note", icon("mic"), "map-pin one", `data-id="${s.notes[0]}" aria-label="定位第一个音频"`) : ""}${s.notes[1] ? btn("map-note", icon("mic"), "map-pin two", `data-id="${s.notes[1]}" aria-label="定位第二个音频"`) : ""}<span class="map-hint">点击标记，定位到对应音频</span></div>` : `<div class="info-card" style="text-align:center;padding:25px">${icon(swim ? "swim" : "run")}<div class="tiny">${swim ? "泳池游泳不展示 GPS 路线" : "室内跑不展示 GPS 路线"}</div></div>`}<div class="detail-datetime"><b>${s.date}</b><span>${s.time} — ${endTime(s)}</span></div><div class="detail-stats">${details}</div>${!swim ? aiBlock() : ""}<div class="section-label"><span>随心记录</span><span class="tiny">${s.notes.length} 段语音</span></div>${s.notes.length ? s.notes.map((id) => player(data.notes.find((n) => n.id === id))).join("") : empty("本次运动没有语音记录", "有语音记录时，会在这里关联展示。")}`,
+      body: `${!swim && s.name === "室外跑" ? `<div class="route-map"><img data-art="map" alt="原设计稿中的运动路线地图">${btn("map-open", "展开地图", "map-open", 'aria-label="展开地图"')}${s.notes[0] ? btn("map-note", icon("mic", "fill"), "map-pin one", `data-id="${s.notes[0]}" aria-label="定位第一个音频"`) : ""}${s.notes[1] ? btn("map-note", icon("mic", "fill"), "map-pin two", `data-id="${s.notes[1]}" aria-label="定位第二个音频"`) : ""}<span class="map-hint">点击标记，定位到对应音频</span></div>` : `<div class="info-card" style="text-align:center;padding:25px">${icon(swim ? "swim" : "run")}<div class="tiny">${swim ? "泳池游泳不展示 GPS 路线" : "室内跑不展示 GPS 路线"}</div></div>`}<div class="detail-datetime"><b>${s.date}</b><span>${s.time} — ${endTime(s)}</span></div><div class="detail-stats">${details}</div>${!swim ? aiBlock() : ""}<div class="section-label"><span>随心记录</span><span class="tiny">${s.notes.length} 段语音</span></div>${s.notes.length ? s.notes.map((id) => player(data.notes.find((n) => n.id === id))).join("") : empty("本次运动没有语音记录", "有语音记录时，会在这里关联展示。")}`,
     };
   }
   function noteDetail() {
@@ -859,13 +859,6 @@
       onBeforeElUpdated(from, to) {
         if (from.tagName === "IMG" && from.dataset.art === to.dataset.art)
           return false;
-        if (
-          from.tagName === "svg" &&
-          from.dataset?.kName &&
-          from.dataset.kName === to.dataset?.kName &&
-          from.dataset.kVar === to.dataset?.kVar
-        )
-          return false;
         if (from.tagName === "INPUT" || from.tagName === "SELECT") return true;
         return !from.isEqualNode(to);
       },
@@ -883,7 +876,6 @@
           focusOrigin = document.activeElement;
         host.innerHTML = html;
       } else patch(host, html);
-      hydrateKubai(host);
       screen.inert = true;
       screen.style.transform = "";
       screen.style.borderRadius = "";
@@ -920,17 +912,13 @@
     const nextRect = activeBtn.getBoundingClientRect();
     if (!barRect.width || !nextRect.width) return;
     const scale = barRect.width / bar.offsetWidth || 1;
-    const w = Math.min(36, (nextRect.width / scale) * 0.45);
-    const left =
-      (nextRect.left - barRect.left) / scale +
-      (nextRect.width / scale - w) / 2;
+    const w = nextRect.width / scale;
+    const left = (nextRect.left - barRect.left) / scale;
     ink.style.width = w + "px";
     ink.style.transform = `translate3d(${left}px,0,0)`;
     if (prevRect && !reduced.matches) {
-      const prevW = Math.min(36, (prevRect.width / scale) * 0.45);
-      const prevLeft =
-        (prevRect.left - barRect.left) / scale +
-        (prevRect.width / scale - prevW) / 2;
+      const prevW = prevRect.width / scale;
+      const prevLeft = (prevRect.left - barRect.left) / scale;
       ink.getAnimations().forEach((a) => a.cancel());
       ink.animate(
         [
@@ -939,7 +927,7 @@
           },
           { transform: `translate3d(${left}px,0,0) scaleX(1)` },
         ],
-        { duration: 220, easing: "cubic-bezier(0.77,0,0.175,1)" },
+        { duration: 240, easing: "cubic-bezier(0.32,0.72,0,1)" },
       );
     }
   }
@@ -987,7 +975,6 @@
     else patch(screen, html);
     for (const img of screen.querySelectorAll("img[data-art]:not([src])"))
       img.src = images[img.dataset.art];
-    hydrateKubai(screen);
     const scroller = screen.querySelector(".app-scroll");
     scroller.scrollTop = preserve ? old : 0;
     positionTabInk(prevTabRect);
@@ -1019,15 +1006,6 @@
             { opacity: 1, transform: "translate3d(0,0,0)" },
           ],
           { duration: 165, easing: "cubic-bezier(0.23,1,0.32,1)" },
-        );
-        const activeIcon = screen.querySelector(".bottom-nav button.active svg");
-        activeIcon?.animate(
-          [
-            { transform: "scale(0.88)" },
-            { transform: "scale(1.06)", offset: 0.55 },
-            { transform: "scale(1)" },
-          ],
-          { duration: 220, easing: "cubic-bezier(0.23,1,0.32,1)" },
         );
       } else {
         const dx = returning ? -20 : 26;

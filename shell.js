@@ -200,12 +200,12 @@
     const list = d.features
       .map(
         (f, i) =>
-          `<article><div class="sign">${glyph((currentPage === "device" ? featureIcons : itemIcons)[i] || "CircleDot", "solid-tint")}</div><div><h4>${esc(f.title)}</h4><p>${esc(f.desc)}</p></div></article>`,
+          `<article><div class="sign">${glyph((currentPage === "device" ? featureIcons : itemIcons)[i] || "CircleDot", "outline")}</div><div><h4>${esc(f.title)}</h4><p>${esc(f.desc)}</p></div></article>`,
       )
       .join("");
     const details = `<section class="intro"><div class="doc-title"><h2>${esc(title)}</h2><span>${esc(d.level.split(" · ")[0])}</span></div><p>${esc(d.purpose)}</p>${d.path.length > 1 ? `<div class="crumbs">${d.path.map(esc).join(arrow)}</div>` : ""}</section>
     <section class="features"><h3>功能与交互</h3>${list}</section>
-    <section class="intent"><h3>${glyph("Target", "solid-tint")}产品预期</h3>${(
+    <section class="intent"><h3>${glyph("Target", "fill")}产品预期</h3>${(
       d.expectations || [d.expectation]
     )
       .filter(Boolean)
@@ -229,17 +229,9 @@
         onBeforeElUpdated(from, to) {
           if (from.tagName === "DETAILS" && from.open && !changed)
             to.open = true;
-          if (
-            from.tagName === "svg" &&
-            from.dataset?.kName &&
-            from.dataset.kName === to.dataset?.kName &&
-            from.dataset.kVar === to.dataset?.kVar
-          )
-            return false;
           return !from.isEqualNode(to);
         },
       });
-    hydrateKubai(panel);
     panel.scrollTop = changed ? 0 : scroll;
   }
   function hasCurrent(node) {
@@ -307,7 +299,10 @@
         ? toggle
         : "";
     const tag = target ? "button" : "span";
-    const marker = depth === 0 ? glyph(sectionIcons[node.page]) : "<i></i>";
+    const marker =
+      depth === 0
+        ? glyph(sectionIcons[node.page], active || ancestor ? "fill" : "outline")
+        : "<i></i>";
     return `<div class="branch depth-${depth}"><div class="tree-row ${active ? "current" : ""} ${ancestor ? "ancestor" : ""} ${node.page ? "route" : ""}">
       <${tag} class="tree-name" ${target} ${active ? 'aria-current="page"' : ""} title="${esc(node.description || node.label)}">${marker}<span>${esc(node.label)}</span></${tag}>
       ${node.pending ? "<small>待明确</small>" : node.supplement ? "<small>补充</small>" : ""}
@@ -321,7 +316,6 @@
         treeData()
           .map((n) => nodeHtml(n))
           .join("") || '<p class="tree-empty">没有匹配的功能</p>';
-      hydrateKubai(tree);
       tree.scrollTop = scroll;
     }
   }
@@ -427,7 +421,6 @@
       all.title = expand ? "全部展开" : "全部收起";
       all.setAttribute("aria-label", all.title);
       all.innerHTML = glyph(expand ? "ChevronsUpDown" : "ChevronsDownUp");
-      hydrateKubai(all);
       renderTree();
       return;
     }
@@ -470,7 +463,6 @@
       "<span>" +
       (on ? "退出专注" : "专注模式") +
       "</span>";
-    hydrateKubai(focusButton);
     focusButton.setAttribute("aria-pressed", on);
     fitPhone();
   }
@@ -491,7 +483,6 @@
     expand.title = "全部展开";
     expand.setAttribute("aria-label", expand.title);
     expand.innerHTML = glyph("ChevronsUpDown");
-    hydrateKubai(expand);
     window.resetDemo();
     tree.scrollTop = 0;
   });

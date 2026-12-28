@@ -382,10 +382,12 @@ kbd {
   overflow: hidden;
   display: grid;
   place-items: center;
-  background-color: #f2f3f5;
-  background-image: radial-gradient(#24263317 0.85px, transparent 0.95px);
-  background-size: 17px 17px;
-  background-position: center;
+  background: radial-gradient(
+    90% 80% at 50% 20%,
+    #f6f8fc 0%,
+    #eef1f7 68%,
+    #e8ecf4 100%
+  );
 }
 .phone {
   width: 410px;
@@ -396,14 +398,14 @@ kbd {
   transform: translate(-50%, -50%) scale(var(--phone-scale));
   padding: 10px;
   border-radius: 58px;
-  background: #101012;
+  background: #141518;
   box-shadow:
-    inset 0 0 0 1px #2d2d30,
-    inset 0 0 0 2px #89898a,
-    inset 0 0 0 4px #38383b,
-    0 2px 3px #0003,
-    0 16px 24px -12px #0002,
-    0 28px 65px -18px #12182940;
+    inset 0 0 0 1px #2f3136,
+    inset 0 0 0 2.5px #d4d7de,
+    inset 0 0 0 4px #2a2c30,
+    0 4px 10px rgba(15, 23, 42, 0.08),
+    0 24px 48px -18px rgba(15, 23, 42, 0.16),
+    0 42px 90px -24px rgba(15, 23, 42, 0.2);
 }
 .keys,
 .keys:before,

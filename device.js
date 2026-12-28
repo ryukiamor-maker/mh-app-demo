@@ -150,11 +150,6 @@
     "Vibrate",
     "SlidersVertical",
   ];
-  const contours = Array.from(
-    { length: 26 },
-    (_, k) =>
-      `<path d="M-12 ${58 + k * 3} C85 ${12 + k * 5} 192 ${258 - k * 3} 402 ${62 - k * 2.3}"/>`,
-  ).join("");
   function home() {
     const ready = canControl();
     let summary =
@@ -166,50 +161,50 @@
     if (!state.login) summary = "登录后查看记录";
     else if (!state.network) summary = "当前无网络";
     const actions = modes
-      .map((m, k) =>
-        b(
+      .map((m, k) => {
+        const active = state.eq === m && !state.dolby;
+        return b(
           "eq-select",
-          `<span>${glyph(eqIcons[k])}</span><small>${m}</small>`,
-          state.eq === m && !state.dolby ? "selected" : "",
-          `data-value="${m}" aria-pressed="${state.eq === m && !state.dolby}"`,
-        ),
-      )
+          `<span>${glyph(eqIcons[k], active ? "fill" : "outline")}</span><small>${m}</small>`,
+          active ? "selected" : "",
+          `data-value="${m}" aria-pressed="${active}"`,
+        );
+      })
       .join("");
     const link = (page, label, icon, extra = "", value = "") =>
-      row(glyph(icon) + label, value, "go", goto(page, extra));
-    const metro = glyph("Metronome", "solid-tint");
-    const player = `<div class="dev-player"><div><b>${tracks[state.track]}</b><small>模拟播放 · 静音</small></div><div>${b("volume", glyph("Volume2"), "dev-player-button", 'aria-label="播放器音量"')}${b("previous", glyph("SkipBack", "fill"), "dev-player-button", 'aria-label="上一首"')}${b("music", glyph(state.musicPlaying ? "Pause" : "Play", "fill"), "dev-player-button", `aria-label="${state.musicPlaying ? "暂停" : "播放"}示例歌曲"`)}${b("next", glyph("SkipForward", "fill"), "dev-player-button", 'aria-label="下一首"')}</div></div>`;
+      row(glyph(icon, "outline") + label, value, "go", goto(page, extra));
+    const metro = glyph("Metronome", "fill");
+    const player = `<div class="dev-player"><div><b>${tracks[state.track]}</b><small>模拟播放 · 静音</small></div><div>${b("volume", glyph("Volume2", "outline"), "dev-player-button", 'aria-label="播放器音量"')}${b("previous", glyph("SkipBack", "fill"), "dev-player-button", 'aria-label="上一首"')}${b("music", glyph(state.musicPlaying ? "Pause" : "Play", "fill"), "dev-player-button", `aria-label="${state.musicPlaying ? "暂停" : "播放"}示例歌曲"`)}${b("next", glyph("SkipForward", "fill"), "dev-player-button", 'aria-label="下一首"')}</div></div>`;
     return {
       header: api.nav(
         b(
           "go",
-          "MH" + glyph("ChevronDown"),
+          "MH" + glyph("ChevronDown", "outline"),
           "dev-title-link",
           goto("devicePicker"),
         ),
         b(
           "go",
-          glyph("Bell"),
+          glyph("Bell", "outline"),
           "icon-btn",
           goto("messages") + ' aria-label="消息"',
         ),
         b(
           "go",
-          glyph("Settings"),
+          glyph("Settings", "outline"),
           "icon-btn",
           goto("deviceSettings") + ' aria-label="设备设置"',
         ),
       ),
       body: `<div class="device-page dashboard">
       <div class="hero">
-        <svg class="waves" aria-hidden="true" viewBox="0 0 390 200" preserveAspectRatio="none">${contours}</svg>
         <img class="product" draggable="false" data-art="device" alt="MH 耳机">
         ${b("connection", `<i></i>${connectionLabels[state.connection]}<em></em><span class="charge"><span style="width:${state.bound ? state.battery : 0}%"></span></span>${state.bound ? state.battery + "%" : "—"}`, "status-pill " + (ready ? "connected" : ""))}
       </div>
       ${state.bound ? "" : hint("MH 已解除绑定。点击上方设备名称可重新添加。")}
       <div class="dev-shortcuts">
-       ${b("summary", `<div>${glyph("AudioLines", "solid-tint")}${i("next")}</div><b>随心记</b><span>${summary === "查看新记录" ? '<i class="notification"></i>总结完成 · ' : ""}${summary}</span>`, "dev-shortcut")}
-       ${b("go", `<div>${metro}${i("next")}</div><b>节拍器</b><span>${state.metro.bpm} BPM · ${state.metro.enabled ? "已开启" : "未开启"}</span>`, "dev-shortcut", goto("metronome"))}
+       ${b("summary", `<div><span class="shortcut-badge coral">${glyph("AudioLines", "outline")}</span>${i("next")}</div><b>随心记</b><span>${summary === "查看新记录" ? '<i class="notification"></i>总结完成 · ' : ""}${summary}</span>`, "dev-shortcut")}
+       ${b("go", `<div><span class="shortcut-badge amber">${metro}</span>${i("next")}</div><b>节拍器</b><span>${state.metro.bpm} BPM · ${state.metro.enabled ? "已开启" : "未开启"}</span>`, "dev-shortcut", goto("metronome"))}
       </div>
       <section class="dev-card dolby"><div class="dev-setting-line"><div class="dolby-symbol"></div><div><b>杜比音效</b><p>丰富声音层次与空间感</p></div>${switchButton("杜比音效", state.dolby, "dolby")}</div></section>
       <section class="dev-card tuning">${b("go", `<b>音效模式</b><small>${state.dolby ? "杜比音效已开启" : state.eq}${i("next")}</small>`, "tuning-title", goto("eq"))}<div class="dev-modes">${actions}</div></section>
@@ -401,7 +396,7 @@
   function my() {
     return {
       header: api.nav("我的", ""),
-      body: `<div class="device-page">${card(`<div class="dev-profile-placeholder">${i("user")}</div><h3 style="text-align:center">${state.login ? "演示账号已登录" : "当前未登录"}</h3><p class="dev-copy" style="text-align:center">不使用真实账号信息</p>`)}${primary("login", state.login ? "切换为未登录演示" : "模拟登录")}${hint("本次需求包未展开「我的」页面，当前仅保留底部入口与登录状态示例。")}</div>`,
+      body: `<div class="device-page">${card(`<div class="dev-profile-placeholder">${glyph("UserRound", "fill")}</div><h3 style="text-align:center">${state.login ? "演示账号已登录" : "当前未登录"}</h3><p class="dev-copy" style="text-align:center">不使用真实账号信息</p>`)}${primary("login", state.login ? "切换为未登录演示" : "模拟登录")}${hint("本次需求包未展开「我的」页面，当前仅保留底部入口与登录状态示例。")}</div>`,
       bottom: api.bottom("my"),
       floating: overlay(),
     };
@@ -420,16 +415,16 @@
     if (state.summary === "working")
       return page(
         "随心记总结",
-        `${card(`<div class="dev-summary-symbol working">${glyph("Sparkles", "solid-tint")}</div><h3 style="text-align:center">正在总结这条记录</h3><p class="dev-copy">已收到一段运动中的语音，正在整理摘要、待办和灵感。</p>`)}${hint("为方便评审，可手动选择下面的演示结果。")}${primary("summary-success", "模拟总结成功")}${secondary("summary-fail", "模拟总结失败")}`,
+        `${card(`<div class="dev-summary-symbol working">${glyph("Sparkles", "fill")}</div><h3 style="text-align:center">正在总结这条记录</h3><p class="dev-copy">已收到一段运动中的语音，正在整理摘要、待办和灵感。</p>`)}${hint("为方便评审，可手动选择下面的演示结果。")}${primary("summary-success", "模拟总结成功")}${secondary("summary-fail", "模拟总结失败")}`,
       );
     if (state.summary === "failed")
       return page(
         "随心记总结",
-        `${card(`<div class="dev-summary-symbol">${glyph("CircleAlert", "solid-tint")}</div><h3 style="text-align:center">这次总结没有完成</h3><p class="dev-copy">原始记录仍保留，可以重试或先查看已有记录。</p>`)}${primary("retry-summary", "重试总结")}${secondary("open-notes", "查看随心记列表")}`,
+        `${card(`<div class="dev-summary-symbol">${glyph("CircleAlert", "fill")}</div><h3 style="text-align:center">这次总结没有完成</h3><p class="dev-copy">原始记录仍保留，可以重试或先查看已有记录。</p>`)}${primary("retry-summary", "重试总结")}${secondary("open-notes", "查看随心记列表")}`,
       );
     return page(
       "随心记总结",
-      `${card(`<div class="dev-summary-symbol">${glyph("CircleCheck", "solid-tint")}</div><h3 style="text-align:center">总结成功</h3><p class="dev-copy">新增随心记：跑步时想到的两件事</p><p class="dev-copy">进入列表后，新记录会突出显示，便于找到刚刚完成的内容。</p>`)}${primary("new-note", "查看新增随心记")}${secondary("open-notes", "查看全部随心记")}`,
+      `${card(`<div class="dev-summary-symbol">${glyph("CircleCheck", "fill")}</div><h3 style="text-align:center">总结成功</h3><p class="dev-copy">新增随心记：跑步时想到的两件事</p><p class="dev-copy">进入列表后，新记录会突出显示，便于找到刚刚完成的内容。</p>`)}${primary("new-note", "查看新增随心记")}${secondary("open-notes", "查看全部随心记")}`,
     );
   }
   function overlay() {
