@@ -177,8 +177,8 @@
       .join("");
     const link = (page, label, icon, extra = "", value = "") =>
       row(glyph(icon) + label, value, "go", goto(page, extra));
-    const metro = `<svg class="metro-icon" viewBox="0 0 32 32"><path d="M13 5h6l7 23H6z M10 18h12 M16 24 25 6"/><path d="m20 11 5 2" stroke-width="4"/></svg>`;
-    const player = `<div class="dev-player"><div><b>${tracks[state.track]}</b><small>模拟播放 · 静音</small></div><div>${b("volume", glyph("Volume2"), "dev-player-button", 'aria-label="播放器音量"')}${b("previous", glyph("SkipBack"), "dev-player-button", 'aria-label="上一首"')}${b("music", glyph(state.musicPlaying ? "Pause" : "Play"), "dev-player-button", `aria-label="${state.musicPlaying ? "暂停" : "播放"}示例歌曲"`)}${b("next", glyph("SkipForward"), "dev-player-button", 'aria-label="下一首"')}</div></div>`;
+    const metro = glyph("Metronome", "solid-tint");
+    const player = `<div class="dev-player"><div><b>${tracks[state.track]}</b><small>模拟播放 · 静音</small></div><div>${b("volume", glyph("Volume2"), "dev-player-button", 'aria-label="播放器音量"')}${b("previous", glyph("SkipBack", "fill"), "dev-player-button", 'aria-label="上一首"')}${b("music", glyph(state.musicPlaying ? "Pause" : "Play", "fill"), "dev-player-button", `aria-label="${state.musicPlaying ? "暂停" : "播放"}示例歌曲"`)}${b("next", glyph("SkipForward", "fill"), "dev-player-button", 'aria-label="下一首"')}</div></div>`;
     return {
       header: api.nav(
         b(
@@ -208,7 +208,7 @@
       </div>
       ${state.bound ? "" : hint("MH 已解除绑定。点击上方设备名称可重新添加。")}
       <div class="dev-shortcuts">
-       ${b("summary", `<div>${glyph("AudioLines")}${i("next")}</div><b>随心记</b><span>${summary === "查看新记录" ? '<i class="notification"></i>总结完成 · ' : ""}${summary}</span>`, "dev-shortcut")}
+       ${b("summary", `<div>${glyph("AudioLines", "solid-tint")}${i("next")}</div><b>随心记</b><span>${summary === "查看新记录" ? '<i class="notification"></i>总结完成 · ' : ""}${summary}</span>`, "dev-shortcut")}
        ${b("go", `<div>${metro}${i("next")}</div><b>节拍器</b><span>${state.metro.bpm} BPM · ${state.metro.enabled ? "已开启" : "未开启"}</span>`, "dev-shortcut", goto("metronome"))}
       </div>
       <section class="dev-card dolby"><div class="dev-setting-line"><div class="dolby-symbol"></div><div><b>杜比音效</b><p>丰富声音层次与空间感</p></div>${switchButton("杜比音效", state.dolby, "dolby")}</div></section>
@@ -274,7 +274,7 @@
   function metronome() {
     return page(
       "节拍器",
-      `${card(`<div class="dev-setting-line"><b>当前频率</b><small>次/分钟</small></div><div class="dev-tempo">${b("tempo-down", "−", "dev-tempo-step", 'aria-label="降低节拍频率"')}<strong>${state.metro.bpm}</strong>${b("tempo-up", "＋", "dev-tempo-step", 'aria-label="提高节拍频率"')}</div>${slider("调节频率", state.metro.bpm, "metro.bpm", 40, 240, "")}${options([70, 90, 180, 190], state.metro.bpm, "tempo", "bpm")}`)}${card(`${slider("节拍器音量", state.metro.volume, "metro.volume")}${hint("节拍器音量独立于系统音量。演示中不出声。")}`)}${card(`<b>节拍器音色</b>${options([...tones, "自定义"], state.metro.tone, "tone")}`)}<div class="dev-beat ${state.metro.enabled ? "running" : ""}" style="--dev-beat-period:${240 / state.metro.bpm}s"><i></i><i></i><i></i><i></i></div>${primary("metronome", state.metro.enabled ? "停止节拍器" : "开始节拍器")}${hint(state.metro.enabled ? `正在按 ${state.metro.bpm} 次/分钟演示节拍状态，不播放声音。` : "点击开始后，设备首页会同步显示频率与开启状态。")}`,
+      `${card(`<div class="dev-setting-line"><b>当前频率</b><small>次/分钟</small></div><div class="dev-tempo">${b("tempo-down", glyph("Minus"), "dev-tempo-step", 'aria-label="降低节拍频率"')}<strong>${state.metro.bpm}</strong>${b("tempo-up", glyph("Plus"), "dev-tempo-step", 'aria-label="提高节拍频率"')}</div>${slider("调节频率", state.metro.bpm, "metro.bpm", 40, 240, "")}${options([70, 90, 180, 190], state.metro.bpm, "tempo", "bpm")}`)}${card(`${slider("节拍器音量", state.metro.volume, "metro.volume")}${hint("节拍器音量独立于系统音量。演示中不出声。")}`)}${card(`<b>节拍器音色</b>${options([...tones, "自定义"], state.metro.tone, "tone")}`)}<div class="dev-beat ${state.metro.enabled ? "running" : ""}" style="--dev-beat-period:${240 / state.metro.bpm}s"><i></i><i></i><i></i><i></i></div>${primary("metronome", state.metro.enabled ? "停止节拍器" : "开始节拍器")}${hint(state.metro.enabled ? `正在按 ${state.metro.bpm} 次/分钟演示节拍状态，不播放声音。` : "点击开始后，设备首页会同步显示频率与开启状态。")}`,
     );
   }
   function voiceSettings() {
@@ -319,7 +319,7 @@
     const bound = state.bindings[p];
     return page(
       p === "Garmin" ? "佳明 Garmin" : p,
-      `${card(`<div class="dev-platform-logo">${esc(p === "Apple Health" ? "♥" : p === "Garmin" ? "G" : p === "Spotify" ? "S" : "Q")}</div><h3 style="text-align:center">${p === "Garmin" ? "佳明 Garmin" : p}</h3><p class="dev-copy" style="text-align:center">${bound ? "已连接（模拟）" : "尚未连接"}</p>`)}${card(`<b>${music ? "音乐平台连接" : "运动数据连接"}</b><p class="dev-copy">${music ? "连接后可识别当前绑定的音乐服务。账号、会员与播放能力以平台实际支持为准。" : "连接后可将平台中的运动记录用于 App 展示，并与随心记关联。"}</p>`)}${hint("具体授权步骤与支持范围仍待明确。下面只模拟用户确认，不会打开外部授权页面或读取账号数据。", "dev-pending")}${primary(bound ? "platform-disconnect" : "platform-connect", bound ? "断开模拟连接" : "模拟确认连接")}`,
+      `${card(`<div class="dev-platform-logo">${p === "Apple Health" ? glyph("Heart", "fill") : esc(p === "Garmin" ? "G" : p === "Spotify" ? "S" : "Q")}</div><h3 style="text-align:center">${p === "Garmin" ? "佳明 Garmin" : p}</h3><p class="dev-copy" style="text-align:center">${bound ? "已连接（模拟）" : "尚未连接"}</p>`)}${card(`<b>${music ? "音乐平台连接" : "运动数据连接"}</b><p class="dev-copy">${music ? "连接后可识别当前绑定的音乐服务。账号、会员与播放能力以平台实际支持为准。" : "连接后可将平台中的运动记录用于 App 展示，并与随心记关联。"}</p>`)}${hint("具体授权步骤与支持范围仍待明确。下面只模拟用户确认，不会打开外部授权页面或读取账号数据。", "dev-pending")}${primary(bound ? "platform-disconnect" : "platform-connect", bound ? "断开模拟连接" : "模拟确认连接")}`,
     );
   }
   function eq() {
@@ -370,7 +370,7 @@
   function findDevice() {
     return page(
       "查找耳机",
-      `<div class="dev-product dev-product-small"><img data-art="device" alt="MH 耳机"></div>${card(`<b>让耳机响铃</b><p class="dev-copy">请先取下耳机，再通过声音查找附近已连接的设备。</p><p class="dev-copy">${state.ringing ? "正在演示响铃状态；此 Demo 不出声。" : "需要耳机处于已连接状态。"}</p>`)}${primary("ring", state.ringing ? "停止响铃演示" : "开始响铃演示")}${hint("不会播放声音或发送真实响铃指令。")}`,
+      `<div class="dev-product dev-product-small${state.ringing ? " ringing" : ""}"><img data-art="device" alt="MH 耳机"></div>${card(`<b>让耳机响铃</b><p class="dev-copy">请先取下耳机，再通过声音查找附近已连接的设备。</p><p class="dev-copy">${state.ringing ? "正在演示响铃状态；此 Demo 不出声。" : "需要耳机处于已连接状态。"}</p>`)}${primary("ring", state.ringing ? "停止响铃演示" : "开始响铃演示")}${hint("不会播放声音或发送真实响铃指令。")}`,
     );
   }
   function wearGuide() {
@@ -420,16 +420,16 @@
     if (state.summary === "working")
       return page(
         "随心记总结",
-        `${card(`<div class="dev-summary-symbol">…</div><h3 style="text-align:center">正在总结这条记录</h3><p class="dev-copy">已收到一段运动中的语音，正在整理摘要、待办和灵感。</p>`)}${hint("为方便评审，可手动选择下面的演示结果。")}${primary("summary-success", "模拟总结成功")}${secondary("summary-fail", "模拟总结失败")}`,
+        `${card(`<div class="dev-summary-symbol working">${glyph("Sparkles", "solid-tint")}</div><h3 style="text-align:center">正在总结这条记录</h3><p class="dev-copy">已收到一段运动中的语音，正在整理摘要、待办和灵感。</p>`)}${hint("为方便评审，可手动选择下面的演示结果。")}${primary("summary-success", "模拟总结成功")}${secondary("summary-fail", "模拟总结失败")}`,
       );
     if (state.summary === "failed")
       return page(
         "随心记总结",
-        `${card(`<div class="dev-summary-symbol">!</div><h3 style="text-align:center">这次总结没有完成</h3><p class="dev-copy">原始记录仍保留，可以重试或先查看已有记录。</p>`)}${primary("retry-summary", "重试总结")}${secondary("open-notes", "查看随心记列表")}`,
+        `${card(`<div class="dev-summary-symbol">${glyph("CircleAlert", "solid-tint")}</div><h3 style="text-align:center">这次总结没有完成</h3><p class="dev-copy">原始记录仍保留，可以重试或先查看已有记录。</p>`)}${primary("retry-summary", "重试总结")}${secondary("open-notes", "查看随心记列表")}`,
       );
     return page(
       "随心记总结",
-      `${card(`<div class="dev-summary-symbol">✓</div><h3 style="text-align:center">总结成功</h3><p class="dev-copy">新增随心记：跑步时想到的两件事</p><p class="dev-copy">进入列表后，新记录会突出显示，便于找到刚刚完成的内容。</p>`)}${primary("new-note", "查看新增随心记")}${secondary("open-notes", "查看全部随心记")}`,
+      `${card(`<div class="dev-summary-symbol">${glyph("CircleCheck", "solid-tint")}</div><h3 style="text-align:center">总结成功</h3><p class="dev-copy">新增随心记：跑步时想到的两件事</p><p class="dev-copy">进入列表后，新记录会突出显示，便于找到刚刚完成的内容。</p>`)}${primary("new-note", "查看新增随心记")}${secondary("open-notes", "查看全部随心记")}`,
     );
   }
   function overlay() {
@@ -483,7 +483,7 @@
         '<p class="dev-copy">当前演示设备将变为未连接。你可以在设备选择页重新添加。</p>';
       confirm = primary("confirm-unbind", "确认解除");
     }
-    return `<div class="dev-overlay"><section class="dev-dialog" role="dialog" aria-modal="true" aria-label="${title}"><div class="sheet-handle"></div><div class="dev-setting-line"><b>${title}</b>${b("close-overlay", "×", "dev-dialog-close", 'aria-label="关闭弹层"')}</div>${copy}${confirm}${secondary("close-overlay", "取消")}</section></div>`;
+    return `<div class="dev-overlay"><section class="dev-dialog" role="dialog" aria-modal="true" aria-label="${title}"><div class="sheet-handle"></div><div class="dev-setting-line"><b>${title}</b>${b("close-overlay", i("close"), "dev-dialog-close", 'aria-label="关闭弹层"')}</div>${copy}${confirm}${secondary("close-overlay", "取消")}</section></div>`;
   }
   function change(e) {
     const el = e.target;

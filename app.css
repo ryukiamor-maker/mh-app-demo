@@ -11,6 +11,20 @@
   flex-direction: column;
   min-height: 0;
   flex: 1;
+  transform-origin: 50% 0%;
+  transition:
+    transform 0.36s var(--drawer),
+    border-radius 0.36s var(--drawer);
+}
+#phone-app.sheet-open .surface {
+  transform: scale(0.968);
+  border-radius: 16px;
+  overflow: hidden;
+}
+#phone-app svg.kubai-icon {
+  fill: none;
+  stroke: none;
+  overflow: visible;
 }
 #phone-app .statusbar {
   padding: 0 31px;
@@ -258,6 +272,30 @@
 #phone-app .dev-shortcut {
   padding: 14px 16px 15px;
   min-height: 112px;
+  transition:
+    transform 0.14s var(--ease-out),
+    box-shadow 0.18s var(--ease-out);
+}
+#phone-app .dev-shortcut:active,
+#phone-app .sport-card:active,
+#phone-app .note-card:active,
+#phone-app .overview-entry:active,
+#phone-app .map-note-link:active {
+  transform: scale(0.985);
+}
+#phone-app .dragging .note-card:active,
+#phone-app .dragging .todo-card:active {
+  transform: none;
+}
+#phone-app .sport-card,
+#phone-app .note-card,
+#phone-app .overview-entry,
+#phone-app .map-note-link,
+#phone-app .dev-row {
+  transition:
+    transform 0.14s var(--ease-out),
+    background-color 0.15s,
+    box-shadow 0.18s var(--ease-out);
 }
 .dev-shortcut > div {
   display: flex;
@@ -266,21 +304,16 @@
   margin-bottom: 9px;
 }
 #phone-app .dev-shortcut > div svg:first-child {
-  width: 29px;
-  height: 29px;
+  width: 28px;
+  height: 28px;
   color: var(--flame);
-  stroke-width: 2.2;
   margin: 0;
-}
-#phone-app .dev-shortcut > div .metro-icon:first-child {
-  stroke-width: 2.35;
 }
 #phone-app .dev-shortcut > div svg:last-child,
 #phone-app .tuning-title small svg {
   width: 16px;
   height: 16px;
   color: #9c9fa5;
-  stroke-width: 2;
 }
 #phone-app .dev-shortcut b {
   font-size: 16px;
@@ -392,8 +425,13 @@
   background: #f3f4f6;
   border: 0;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color 0.18s var(--ease-out),
+    color 0.18s var(--ease-out),
+    transform 0.14s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
+}
+#phone-app .dev-modes button:active > span {
+  transform: scale(0.91);
 }
 #phone-app .dev-modes button small {
   font-size: 11.5px;
@@ -429,9 +467,7 @@
 }
 #phone-app .dev-player-button svg {
   width: 19px;
-}
-#phone-app .dev-player-button:not(:first-child) svg {
-  fill: currentColor;
+  height: 19px;
 }
 #phone-app .dev-player small {
   font-size: 11px;
@@ -456,13 +492,9 @@
 #phone-app .bottom-nav button svg {
   width: 24px;
   height: 24px;
-  stroke-width: 1.9;
 }
 #phone-app .bottom-nav button.active {
   color: var(--flame) !important;
-}
-#phone-app .bottom-nav button.active svg {
-  stroke-width: 2.3;
 }
 .home-indicator {
   height: 24px;
@@ -498,6 +530,10 @@
   border-radius: 11px;
   padding: 8px 13px;
   color: #484b55;
+  transition:
+    background-color 0.16s var(--ease-out),
+    color 0.16s var(--ease-out),
+    transform 0.12s var(--ease-out);
 }
 #phone-app .dev-options button.selected,
 #phone-app .label-chip.active,
@@ -579,7 +615,118 @@
   padding: 18px !important;
   margin: 0;
 }
-#phone-app .record-tabs .active:after,
+#phone-app .record-tabs {
+  position: relative;
+}
+#phone-app .record-tabs .active:after {
+  display: none;
+}
+#phone-app .record-tabs .tab-ink {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 3px;
+  background: var(--flame);
+  pointer-events: none;
+  transform-origin: 0 50%;
+}
+#phone-app .overview-title-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 650;
+  font-size: 18px;
+}
+#phone-app .overview-title-btn svg {
+  width: 16px;
+  height: 16px;
+}
+#phone-app .metric-switch svg,
+#phone-app .steps-switch svg {
+  width: 13px;
+  height: 13px;
+}
+#phone-app .item-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#phone-app .item-more svg {
+  width: 16px;
+  height: 16px;
+}
+#phone-app .dev-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#phone-app .dev-dialog-close svg {
+  width: 18px;
+  height: 18px;
+}
+#phone-app .dev-tempo-step svg,
+#phone-app .map-tools svg {
+  width: 18px;
+  height: 18px;
+}
+#phone-app .dev-summary-symbol svg,
+#phone-app .dev-platform-logo svg {
+  width: 26px;
+  height: 26px;
+}
+#phone-app .dev-summary-symbol.working svg {
+  animation: mh-pulse 1.5s var(--ease-in-out) infinite;
+}
+#phone-app .dev-product-small {
+  position: relative;
+}
+#phone-app .dev-product-small.ringing:before,
+#phone-app .dev-product-small.ringing:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 2px solid #fa581e55;
+  transform: translate(-50%, -50%) scale(0.75);
+  pointer-events: none;
+  animation: mh-ring 1.6s var(--ease-out) infinite;
+}
+#phone-app .dev-product-small.ringing:after {
+  animation-delay: 0.65s;
+}
+@keyframes mh-ring {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.75);
+  }
+}
+@keyframes mh-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+#phone-app .todo-title {
+  transition:
+    opacity 0.18s var(--ease-out),
+    color 0.18s var(--ease-out);
+}
+#phone-app .map-transform.smooth {
+  transition: transform 0.22s var(--ease-out);
+}
 #phone-app .check-circle.done,
 #phone-app .map-pin,
 #phone-app .map-record-pin,
@@ -602,7 +749,6 @@
 }
 #phone-app .favorite.selected svg {
   color: #ff9f19;
-  fill: #ffac29 !important;
 }
 #phone-app .note-excerpt,
 .todo-title,
@@ -679,9 +825,15 @@
 #phone-app .chart-col .chart-bar {
   width: min(19px, 80%);
   min-width: 3px;
+  transition:
+    height 0.26s var(--ease-out),
+    background-color 0.16s var(--ease-out);
 }
 #phone-app .chart-tip {
   z-index: 2;
+  transition:
+    opacity 0.16s var(--ease-out),
+    transform 0.16s var(--ease-out);
 }
 #phone-app .chart-col:first-child .chart-tip {
   left: 0;
@@ -766,7 +918,7 @@
   }
   #phone-app .app-toast {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(10px) scale(0.96);
   }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -837,9 +989,35 @@
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+  }
+  #phone-app.sheet-open .surface {
+    transform: none;
+    border-radius: 0;
+  }
+  #phone-app .sheet-host [role="dialog"],
+  #phone-app .leaving [role="dialog"],
+  .left,
+  .right,
+  dialog {
+    transform: none !important;
+    transition: opacity 0.14s ease !important;
+  }
+  button:active,
+  #phone-app .dev-shortcut:active,
+  #phone-app .sport-card:active,
+  #phone-app .note-card:active,
+  #phone-app .overview-entry:active,
+  #phone-app .map-note-link:active,
+  #phone-app .dev-modes button:active > span {
+    transform: none !important;
+  }
+  #phone-app .dev-product-small.ringing:before,
+  #phone-app .dev-product-small.ringing:after {
+    animation: none !important;
+    opacity: 0.4;
   }
 }
 

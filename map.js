@@ -20,28 +20,28 @@
     );
     return {
       header: api.nav("运动路线"),
-      body: `<div class="map-heading"><b>${s.name}</b><span>${s.date} · ${s.km} 公里</span></div><div class="map-gesture-help">拖动查看路线 · 双指、滚轮或 + / − 缩放</div><div id="map-canvas" class="map-canvas" tabindex="0" aria-label="可拖拽缩放的路线示意图"><div class="map-transform" style="transform:translate(${offset.x}px,${offset.y}px) scale(${zoom})">${image()}${notes.map((n, i) => b("locate", api.icon("mic"), "map-record-pin", `data-id="${n.id}" style="left:${i ? 64 : 26}%;top:${i ? 58 : 35}%" aria-label="定位${n.time}的音频"`)).join("")}</div><div class="map-tools">${b("plus", "＋", "", 'aria-label="放大地图"')}${b("minus", "−", "", 'aria-label="缩小地图"')}${b("reset", "复位", "", 'aria-label="重置地图位置"')}</div><div class="map-scale">${zoom.toFixed(1)} 倍</div></div><div class="map-service-note"><b>地图服务说明</b>正式产品需要接入地图服务，展示真实路线并支持移动与缩放。本原型使用设计稿中的地图图片模拟交互，不读取位置或请求在线地图。</div><div class="section-label">路线上的随心记</div>${notes.map((n) => b("locate", `<span><b>${n.time}</b><small>${n.km} 公里处 · ${n.title}</small></span>${api.icon("next")}`, "map-note-link", `data-id="${n.id}"`)).join("")}`,
+      body: `<div class="map-heading"><b>${s.name}</b><span>${s.date} · ${s.km} 公里</span></div><div class="map-gesture-help">拖动查看路线 · 双指、滚轮或 + / − 缩放</div><div id="map-canvas" class="map-canvas" tabindex="0" aria-label="可拖拽缩放的路线示意图"><div class="map-transform" style="transform:translate(${offset.x}px,${offset.y}px) scale(${zoom})">${image()}${notes.map((n, i) => b("locate", api.icon("mic"), "map-record-pin", `data-id="${n.id}" style="left:${i ? 64 : 26}%;top:${i ? 58 : 35}%" aria-label="定位${n.time}的音频"`)).join("")}</div><div class="map-tools">${b("plus", api.icon("plus"), "", 'aria-label="放大地图"')}${b("minus", api.icon("minus"), "", 'aria-label="缩小地图"')}${b("reset", "复位", "", 'aria-label="重置地图位置"')}</div><div class="map-scale">${zoom.toFixed(1)} 倍</div></div><div class="map-service-note"><b>地图服务说明</b>正式产品需要接入地图服务，展示真实路线并支持移动与缩放。本原型使用设计稿中的地图图片模拟交互，不读取位置或请求在线地图。</div><div class="section-label">路线上的随心记</div>${notes.map((n) => b("locate", `<span><b>${n.time}</b><small>${n.km} 公里处 · ${n.title}</small></span>${api.icon("next")}`, "map-note-link", `data-id="${n.id}"`)).join("")}`,
     };
   }
-  function transform() {
+  function transform(smooth = false) {
     const el = document.querySelector(".map-transform");
     if (el) {
+      el.classList.toggle("smooth", smooth);
       const limitX = (el.clientWidth * (zoom - 0.55)) / 2,
         limitY = (el.clientHeight * (zoom - 0.55)) / 2;
       offset.x = Math.max(-limitX, Math.min(limitX, offset.x));
       offset.y = Math.max(-limitY, Math.min(limitY, offset.y));
       for (const pin of el.querySelectorAll("button"))
         pin.style.transform = "scale(" + 1 / zoom + ") translate(-50%,-100%)";
-    }
-    if (el)
       el.style.transform = `translate(${offset.x}px,${offset.y}px) scale(${zoom})`;
+    }
     const label = document.querySelector(".map-scale");
     if (label) label.textContent = zoom.toFixed(1) + " 倍";
   }
-  function changeZoom(delta) {
+  function changeZoom(delta, smooth = true) {
     zoom = Math.max(1, Math.min(4, +(zoom + delta).toFixed(1)));
     if (zoom === 1) offset = { x: 0, y: 0 };
-    transform();
+    transform(smooth);
   }
   function locate(id) {
     if (api.ui().history[api.ui().history.length - 1]?.page === "sportDetail")
@@ -76,7 +76,7 @@
       case "map-reset":
         zoom = 1;
         offset = { x: 0, y: 0 };
-        transform();
+        transform(true);
         break;
       case "map-locate":
         locate(el.dataset.id);
@@ -102,6 +102,7 @@
     root.addEventListener("pointerdown", (e) => {
       const canvas = e.target.closest("#map-canvas");
       if (!canvas || e.target.closest(".map-tools") || e.button !== 0) return;
+      canvas.querySelector(".map-transform")?.classList.remove("smooth");
       if (e.isPrimary) {
         points.clear();
         pinDrag = false;

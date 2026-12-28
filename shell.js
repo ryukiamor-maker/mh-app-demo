@@ -14,8 +14,7 @@
           "'": "&#39;",
         })[c],
     );
-  const arrow =
-    '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const arrow = glyph("ChevronRight");
   let currentPage = "device",
     context = {},
     search = "",
@@ -201,12 +200,12 @@
     const list = d.features
       .map(
         (f, i) =>
-          `<article><div class="sign">${glyph((currentPage === "device" ? featureIcons : itemIcons)[i] || "CircleDot")}</div><div><h4>${esc(f.title)}</h4><p>${esc(f.desc)}</p></div></article>`,
+          `<article><div class="sign">${glyph((currentPage === "device" ? featureIcons : itemIcons)[i] || "CircleDot", "solid-tint")}</div><div><h4>${esc(f.title)}</h4><p>${esc(f.desc)}</p></div></article>`,
       )
       .join("");
     const details = `<section class="intro"><div class="doc-title"><h2>${esc(title)}</h2><span>${esc(d.level.split(" · ")[0])}</span></div><p>${esc(d.purpose)}</p>${d.path.length > 1 ? `<div class="crumbs">${d.path.map(esc).join(arrow)}</div>` : ""}</section>
     <section class="features"><h3>功能与交互</h3>${list}</section>
-    <section class="intent"><h3>${glyph("Target")}产品预期</h3>${(
+    <section class="intent"><h3>${glyph("Target", "solid-tint")}产品预期</h3>${(
       d.expectations || [d.expectation]
     )
       .filter(Boolean)
@@ -230,9 +229,17 @@
         onBeforeElUpdated(from, to) {
           if (from.tagName === "DETAILS" && from.open && !changed)
             to.open = true;
+          if (
+            from.tagName === "svg" &&
+            from.dataset?.kName &&
+            from.dataset.kName === to.dataset?.kName &&
+            from.dataset.kVar === to.dataset?.kVar
+          )
+            return false;
           return !from.isEqualNode(to);
         },
       });
+    hydrateKubai(panel);
     panel.scrollTop = changed ? 0 : scroll;
   }
   function hasCurrent(node) {
@@ -314,6 +321,7 @@
         treeData()
           .map((n) => nodeHtml(n))
           .join("") || '<p class="tree-empty">没有匹配的功能</p>';
+      hydrateKubai(tree);
       tree.scrollTop = scroll;
     }
   }
@@ -419,6 +427,7 @@
       all.title = expand ? "全部展开" : "全部收起";
       all.setAttribute("aria-label", all.title);
       all.innerHTML = glyph(expand ? "ChevronsUpDown" : "ChevronsDownUp");
+      hydrateKubai(all);
       renderTree();
       return;
     }
@@ -461,6 +470,7 @@
       "<span>" +
       (on ? "退出专注" : "专注模式") +
       "</span>";
+    hydrateKubai(focusButton);
     focusButton.setAttribute("aria-pressed", on);
     fitPhone();
   }
@@ -481,6 +491,7 @@
     expand.title = "全部展开";
     expand.setAttribute("aria-label", expand.title);
     expand.innerHTML = glyph("ChevronsUpDown");
+    hydrateKubai(expand);
     window.resetDemo();
     tree.scrollTop = 0;
   });

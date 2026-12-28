@@ -1,62 +1,185 @@
 const fs = require("fs"),
-  lucide = require("lucide"),
+  path = require("path"),
   esbuild = require("esbuild");
+
 const read = (name) => fs.readFileSync(name, "utf8");
-const names =
-  "Bell Settings Headphones AudioLines AudioWaveform Activity ChevronDown ChevronRight Search ChevronsUpDown ChevronsDownUp RotateCcw Maximize Minimize PanelRightClose PanelRight PanelLeft X Info Smartphone BookOpen ListMusic Mic Volume2 Bluetooth Music2 HeadphonesIcon NotebookPen Tags ListTodo Footprints CircleUserRound Ellipsis Layers LayoutGrid FileText Play SkipForward SkipBack Pause BatteryFull SlidersVertical Radio Tower Disc3 SlidersHorizontal Timer ArrowUpRight CircleCheck Check CircleHelp MousePointerClick PanelTop MonitorSmartphone Zap Wifi Radar Sparkles Route Link2 CalendarDays Plus Waves ListFilter ChartNoAxesColumn Heart ScanFace PencilLine ArrowLeft MessageSquareText ArrowRight MapPin Gauge CircleDot History Waypoints BookOpenText Library Star UserRound FileAudio AudioWaveform AlignLeft ClipboardList SquareCheckBig Settings2 BellRing Target Clock3 CirclePlay Trash2 CalendarCheck Lightbulb BluetoothConnected Vibrate CircleEllipsis Layers3 ChartColumn Logs CircleUser Compass ChevronLeft SquarePen Save CircleAlert".split(
-    " ",
+
+// Complete 1:1 mapping from semantic MH icon names to Kubai Icons (line style)
+const KUBAI_MAP = {
+  Bell: "bell",
+  Settings: "settings",
+  Headphones: "headphones",
+  AudioLines: "audio-lines",
+  Metronome: "metronome",
+  Activity: "activity",
+  ChevronDown: "chevron-down",
+  ChevronRight: "chevron-right",
+  ChevronLeft: "chevron-left",
+  Search: "search",
+  ChevronsUpDown: "chevrons-up-down",
+  ChevronsDownUp: "chevrons-down-up",
+  RotateCcw: "rotate-ccw",
+  Maximize: "maximize",
+  Minimize: "minimize",
+  PanelLeft: "panel-left-open",
+  PanelRight: "panel-right",
+  PanelRightClose: "panel-right-close",
+  X: "x",
+  Info: "info",
+  BookOpen: "book-open",
+  Disc3: "disc",
+  Volume2: "volume-2",
+  Vibrate: "phone-vibrate",
+  SlidersVertical: "sliders-vertical",
+  SlidersHorizontal: "sliders",
+  Music2: "music-2",
+  MonitorSmartphone: "monitor-smartphone",
+  Play: "play",
+  Pause: "pause",
+  SkipBack: "skip-back",
+  SkipForward: "skip-forward",
+  ChartNoAxesColumn: "chart-column-increasing",
+  ChartColumn: "chart-bar",
+  Tags: "tags",
+  UserRound: "user-round",
+  FileText: "file-text",
+  ListTodo: "list-todo",
+  Mic: "mic",
+  SquarePen: "square-pen",
+  NotebookPen: "notebook-pen",
+  Star: "star",
+  Trash2: "trash",
+  CalendarCheck: "calendar-check",
+  Lightbulb: "lightbulb",
+  Clock3: "clock",
+  Plus: "plus",
+  Minus: "minus",
+  Check: "check",
+  CircleCheck: "circle-check",
+  CircleAlert: "circle-alert",
+  Sparkles: "sparkles",
+  Heart: "heart",
+  MoreHorizontal: "more-horizontal",
+  ArrowLeftRight: "arrow-left-right",
+  PanelTop: "layout-panel-top",
+  Bluetooth: "bluetooth",
+  MousePointerClick: "mouse-pointer-click",
+  Layers: "layers",
+  ArrowUpRight: "arrow-up-right",
+  Target: "target",
+  CircleDot: "circle-dot",
+  Wifi: "wifi",
+  Run: "person-running",
+  Swim: "waves",
+  All: "layout-grid",
+};
+
+async function build() {
+  const { toSvg } = await import("kubai-icons");
+  const shellArt = {};
+  for (const [key, slug] of Object.entries(KUBAI_MAP)) {
+    const mod = await import(`kubai-icons/line/icons/${slug}`);
+    shellArt[key] = toSvg(mod.default, {
+      size: 24,
+      strokeWidth: 1.9,
+      variant: "outline",
+    }).replace("<svg ", `<svg data-k-name="${key}" data-k-var="outline" `);
+  }
+
+  const imports = Object.entries(KUBAI_MAP)
+    .map(([k, slug]) => `import _ki_${k} from 'kubai-icons/line/icons/${slug}';`)
+    .join("\n");
+  const dict = `const KUBAI = { ${Object.keys(KUBAI_MAP)
+    .map((k) => `${k}: _ki_${k}`)
+    .join(", ")} };`;
+
+  const kubaiHelper = `
+import { toSvg as _kubaiSvg, animate as _kubaiAnim, bindTrigger as _kubaiBind, triggerHost as _kubaiHost } from 'kubai-icons';
+${imports}
+${dict}
+const _kubaiBound = new WeakSet();
+const glyph = (name, opts) => {
+  const key = KUBAI[name] ? name : 'CircleDot';
+  const def = KUBAI[key];
+  const variant = typeof opts === 'string' ? opts : (opts?.variant || 'outline');
+  const strokeWidth = (typeof opts === 'object' && opts?.strokeWidth) || (variant === 'solid-tint' ? 1.95 : 1.9);
+  return _kubaiSvg(def, { size: 24, strokeWidth, variant }).replace('<svg ', '<svg data-k-name="' + key + '" data-k-var="' + variant + '" ');
+};
+const hydrateKubai = (root = document) => {
+  if (!root || !root.querySelectorAll) return;
+  for (const svg of root.querySelectorAll('svg.kubai-icon[data-k-name]')) {
+    if (_kubaiBound.has(svg)) continue;
+    _kubaiBound.add(svg);
+    const def = KUBAI[svg.dataset.kName];
+    if (!def) continue;
+    const variant = svg.dataset.kVar || 'outline';
+    const host = _kubaiHost(svg, def, 'auto');
+    if (!host) continue;
+    const ctrl = _kubaiAnim(svg, def, { variant });
+    svg.kubai = ctrl;
+    _kubaiBind(host, ctrl, def);
+  }
+};
+window.hydrateKubai = hydrateKubai;
+`;
+
+  const files = ["data", "shell", "device", "map", "records", "interactions"];
+  const js = files.map((f) => read(f + ".js")).join("\n;\n");
+  const images = Object.fromEntries(
+    ["device", "map"].map((k) => [
+      k,
+      "data:image/png;base64," + fs.readFileSync(k + ".png").toString("base64"),
+    ]),
   );
-let art = {};
-for (let n of names) {
-  if (!lucide[n]) continue;
-  const body = lucide[n]
-    .map(
-      ([type, attrs]) =>
-        "<" +
-        type +
-        " " +
-        Object.entries(attrs)
-          .map(([k, v]) => k + '="' + v + '"')
-          .join(" ") +
-        "/>",
-    )
-    .join("");
-  art[n] = '<svg viewBox="0 0 24 24" aria-hidden="true">' + body + "</svg>";
+
+  const source =
+    "import morphdom from 'morphdom';import {animate} from 'motion';\nconst images=" +
+    JSON.stringify(images) +
+    ";\n" +
+    kubaiHelper +
+    "\n" +
+    js +
+    "\n;hydrateKubai(document);\n";
+
+  const bundle = esbuild.buildSync({
+    stdin: { contents: source, resolveDir: process.cwd() },
+    bundle: true,
+    minify: true,
+    format: "iife",
+    target: "es2020",
+    write: false,
+    legalComments: "inline",
+  }).outputFiles[0].text;
+
+  // Refresh third-party credits to include kubai-icons (replacing lucide)
+  const kubaiLic = fs.existsSync(path.join("node_modules", "kubai-icons", "LICENSE"))
+    ? "kubai-icons\n" + read(path.join("node_modules", "kubai-icons", "LICENSE"))
+    : "";
+  const rawCredits = read("THIRD_PARTY.txt");
+  const credits = (
+    rawCredits.includes("kubai-icons")
+      ? rawCredits
+      : kubaiLic + "\n\n" + rawCredits.replace(/^lucide[\s\S]*?(?=\nmorphdom\n)/, "")
+  ).replaceAll("--", "—");
+
+  const html =
+    "<!doctype html>\n<!--\n" +
+    credits +
+    "\n-->\n" +
+    read("shell.html")
+      .replace("<!doctype html>", "")
+      .replace(/\^(\w+)\^/g, (_, n) => shellArt[n] || shellArt.CircleDot)
+      .replace(
+        "__CSS__",
+        () => read("base.css") + read("studio.css") + read("app.css"),
+      )
+      .replace("__JS__", () => bundle.replaceAll("</script", "<\\/script"));
+
+  fs.writeFileSync("index.html", html);
+  console.log("Built index.html (" + (html.length / 1024).toFixed(1) + " KB)");
 }
-const files = ["data", "shell", "device", "map", "records", "interactions"];
-let js = files.map((f) => read(f + ".js")).join("\n;\n");
-const images = Object.fromEntries(
-  ["device", "map"].map((k) => [
-    k,
-    "data:image/png;base64," + fs.readFileSync(k + ".png").toString("base64"),
-  ]),
-);
-const source =
-  "import morphdom from 'morphdom';import {animate} from 'motion';\nconst images=" +
-  JSON.stringify(images) +
-  ";\nconst artwork=" +
-  JSON.stringify(art) +
-  ";const glyph=n=>artwork[n]||artwork.CircleDot;\n" +
-  js;
-const bundle = esbuild.buildSync({
-  stdin: { contents: source, resolveDir: process.cwd() },
-  bundle: true,
-  format: "iife",
-  target: "es2020",
-  write: false,
-  legalComments: "inline",
-}).outputFiles[0].text;
-const credits = read("THIRD_PARTY.txt").replaceAll("--", "—");
-const html =
-  "<!doctype html>\n<!--\n" +
-  credits +
-  "\n-->\n" +
-  read("shell.html")
-    .replace("<!doctype html>", "")
-    .replace(/\^(\w+)\^/g, (_, n) => art[n])
-    .replace(
-      "__CSS__",
-      () => read("base.css") + read("studio.css") + read("app.css"),
-    )
-    .replace("__JS__", () => bundle.replaceAll("</script", "<\\/script"));
-fs.writeFileSync("index.html", html);
+
+build().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

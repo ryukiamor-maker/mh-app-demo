@@ -16,32 +16,6 @@
           "'": "&#39;",
         })[c],
     );
-  const icons = {
-    back: "M15 5l-7 7 7 7",
-    next: "M9 5l7 7-7 7",
-    close: "M6 6l12 12M18 6 6 18",
-    check: "m5 12 4 4L19 6",
-    plus: "M12 5v14M5 12h14",
-    star: "m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4L2.8 9.7l6.4-.9Z",
-    list: "M8 6h12M8 12h12M8 18h12M3 6h.1M3 12h.1M3 18h.1",
-    filter: "M3 4h18l-7 8v7l-4 2v-9Z",
-    run: "M14 4h.1M12 8l-3 5 4 2 1 5M12 8l4 4 4 1M9 13l-4 6M5 9l4-2 3 1",
-    swim: "M3 16q2-2 4 0t4 0t4 0t4 0M3 20q2-2 4 0t4 0t4 0t4 0M5 12l6-5 5 4M11 7l-2-3M18 6h.1",
-    note: "M14 3H5v18h14V8ZM14 3v5h5M8 12h8M8 16h5",
-    bulb: "M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0l-1 2H9Z",
-    calendar: "M4 5h16v16H4ZM4 10h16M8 3v4M16 3v4m-7 9 2 2 4-4",
-    trash: "M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7",
-    home: "m3 10 9-7 9 7v11h-6v-7H9v7H3Z",
-    user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2",
-    mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8",
-    play: "m7 4 13 8-13 8Z",
-    pause: "M6 4h4v16H6ZM14 4h4v16h-4Z",
-    edit: "m16 3 5 5-12 12-6 1 1-6ZM13 6l5 5",
-    chart: "M4 4v16h17M8 16v-4M13 16V7M18 16v-6",
-    clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2",
-    all: "M8 3h13v13M3 8h13v13H3Z",
-    info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7h.01",
-  };
   const shapes = {
     log: "ChartNoAxesColumn",
     home: "Headphones",
@@ -61,15 +35,18 @@
     clock: "Clock3",
     info: "Info",
     plus: "Plus",
+    minus: "Minus",
     close: "X",
     check: "Check",
     play: "Play",
     pause: "Pause",
+    run: "Run",
+    swim: "Swim",
+    all: "All",
+    more: "MoreHorizontal",
+    swap: "ArrowLeftRight",
   };
-  const icon = (n) =>
-    shapes[n]
-      ? glyph(shapes[n])
-      : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[n] || icons.note}"/></svg>`;
+  const icon = (n, variant) => glyph(shapes[n] || "CircleDot", variant);
   const btn = (a, html, cls = "icon-btn", attrs = "") =>
     `<button type="button" class="${cls}" data-a="${a}" ${attrs}>${html}</button>`;
   const metric = (label, value) =>
@@ -473,7 +450,7 @@
   const favorite = (collection, item) =>
     btn(
       "favorite",
-      icon("star"),
+      icon("star", item.fav ? "fill" : "outline"),
       `icon-btn favorite ${item.fav ? "selected" : ""}`,
       `data-collection="${collection}" data-id="${item.id}" aria-label="${item.fav ? "取消收藏" : "收藏"}" aria-pressed="${item.fav}"`,
     );
@@ -486,7 +463,7 @@
       .map(([p, l]) =>
         btn("tab", l, ui.page === p ? "active" : "", `data-page="${p}"`),
       )
-      .join("")}</div>`;
+      .join("")}<i class="tab-ink" aria-hidden="true"></i></div>`;
   const bottom = (active = "records") =>
     `<div class="bottom-nav">${[
       ["device", "home", "设备"],
@@ -496,7 +473,7 @@
       .map(([p, i, l]) =>
         btn(
           "nav",
-          icon(i) + l,
+          icon(i, active === p ? "solid-tint" : "outline") + l,
           active === p ? "active" : "",
           `data-page="${p}"`,
         ),
@@ -521,7 +498,7 @@
   const menuButton = (kind, id) =>
     btn(
       "item-menu",
-      "···",
+      icon("more"),
       "item-more",
       `data-kind="${kind}" data-id="${id}" aria-label="${kind === "task" ? "待办" : "随心记"}更多操作"`,
     );
@@ -637,14 +614,14 @@
       (_, i) =>
         `<i style="height:${5 + ((i * 17) % 19)}px" class="${i / (full ? 58 : 48) < p / n.duration ? "played" : ""}"></i>`,
     ).join("");
-    return `<div class="audio-card" id="audio-${id}"><div class="audio-header"><span>${n.time} · ${n.duration} 秒</span><span>示例音频</span></div><div class="audio-player">${btn("play", icon(playing ? "pause" : "play"), "play-btn", `data-id="${id}" aria-label="${playing ? "暂停" : "播放"}示例进度"`)}<div class="waveform" data-wave="${id}">${waves}</div><span class="audio-time" data-time="${id}">${String(Math.floor(p / 60)).padStart(2, "0")}:${String(p % 60).padStart(2, "0")}</span></div><div class="${full ? "demo-small" : "transcript"}">${full ? "进度模拟演示，不包含原始录音" : escape(n.text.length > 70 ? n.text.slice(0, 70) + "…" : n.text)}</div>${n.km ? `<div class="card-tags"><span>${n.km} 公里</span><span>${n.elapsed}</span><span>${n.pace}/公里</span></div>` : ""}${!full ? btn("note", "查看语音与 AI 整理 →", "audio-link", `data-id="${id}"`) : ""}</div>`;
+    return `<div class="audio-card" id="audio-${id}"><div class="audio-header"><span>${n.time} · ${n.duration} 秒</span><span>示例音频</span></div><div class="audio-player">${btn("play", icon(playing ? "pause" : "play", "fill"), "play-btn", `data-id="${id}" aria-label="${playing ? "暂停" : "播放"}示例进度"`)}<div class="waveform" data-wave="${id}">${waves}</div><span class="audio-time" data-time="${id}">${String(Math.floor(p / 60)).padStart(2, "0")}:${String(p % 60).padStart(2, "0")}</span></div><div class="${full ? "demo-small" : "transcript"}">${full ? "进度模拟演示，不包含原始录音" : escape(n.text.length > 70 ? n.text.slice(0, 70) + "…" : n.text)}</div>${n.km ? `<div class="card-tags"><span>${n.km} 公里</span><span>${n.elapsed}</span><span>${n.pace}/公里</span></div>` : ""}${!full ? btn("note", "查看语音与 AI 整理 →", "audio-link", `data-id="${id}"`) : ""}</div>`;
   }
   function sportDetail() {
     const s = sport(),
       swim = s.type === "swim",
       m = ui.metricModes;
     const switchMetric = (key, label, value, altLabel, altValue) =>
-      `<div class="switch-metric"><div class="metric-label">${m[key] ? altLabel : label} ${btn("metric-mode", "⇄", "metric-switch", `data-metric="${key}" aria-label="切换${label}与${altLabel}"`)}</div><div class="metric-value">${m[key] ? altValue : value}</div></div>`;
+      `<div class="switch-metric"><div class="metric-label">${m[key] ? altLabel : label} ${btn("metric-mode", icon("swap"), "metric-switch", `data-metric="${key}" aria-label="切换${label}与${altLabel}"`)}</div><div class="metric-value">${m[key] ? altValue : value}</div></div>`;
     const avgPace = fmtPace(s),
       fastPace = fmtPace({ ...s, minutes: s.minutes * 0.87 });
     let details =
@@ -668,7 +645,7 @@
         `${s.hr + 23}<small>bpm</small>`,
       ) + metric("消耗", `${s.cal}<small>千卡</small>`);
     if (!swim)
-      details += `<div>${metric("总步数", `${s.steps}<small>步</small>`)}${btn("metric-mode", `${m.steps ? "最高" : "平均"} ${m.steps ? s.cadence + 16 : s.cadence} 步/分 ⇄`, "steps-switch", 'data-metric="steps"')}<div class="demo-small">每分钟步数 · 演示口径</div></div>`;
+      details += `<div>${metric("总步数", `${s.steps}<small>步</small>`)}${btn("metric-mode", `${m.steps ? "最高" : "平均"} ${m.steps ? s.cadence + 16 : s.cadence} 步/分 ${icon("swap")}`, "steps-switch", 'data-metric="steps"')}<div class="demo-small">每分钟步数 · 演示口径</div></div>`;
     return {
       header: nav(s.name, undefined, favorite("sports", s)),
       body: `${!swim && s.name === "室外跑" ? `<div class="route-map"><img data-art="map" alt="原设计稿中的运动路线地图">${btn("map-open", "展开地图", "map-open", 'aria-label="展开地图"')}${s.notes[0] ? btn("map-note", icon("mic"), "map-pin one", `data-id="${s.notes[0]}" aria-label="定位第一个音频"`) : ""}${s.notes[1] ? btn("map-note", icon("mic"), "map-pin two", `data-id="${s.notes[1]}" aria-label="定位第二个音频"`) : ""}<span class="map-hint">点击标记，定位到对应音频</span></div>` : `<div class="info-card" style="text-align:center;padding:25px">${icon(swim ? "swim" : "run")}<div class="tiny">${swim ? "泳池游泳不展示 GPS 路线" : "室内跑不展示 GPS 路线"}</div></div>`}<div class="detail-datetime"><b>${s.date}</b><span>${s.time} — ${endTime(s)}</span></div><div class="detail-stats">${details}</div>${!swim ? aiBlock() : ""}<div class="section-label"><span>随心记录</span><span class="tiny">${s.notes.length} 段语音</span></div>${s.notes.length ? s.notes.map((id) => player(data.notes.find((n) => n.id === id))).join("") : empty("本次运动没有语音记录", "有语音记录时，会在这里关联展示。")}`,
@@ -851,7 +828,11 @@
       : "—";
     return {
       header: nav(
-        btn("overview-type", `${title} ▾`, ""),
+        btn(
+          "overview-type",
+          `${title}${glyph("ChevronDown")}`,
+          "overview-title-btn",
+        ),
         undefined,
         btn(
           "overview-type",
@@ -878,14 +859,23 @@
       onBeforeElUpdated(from, to) {
         if (from.tagName === "IMG" && from.dataset.art === to.dataset.art)
           return false;
+        if (
+          from.tagName === "svg" &&
+          from.dataset?.kName &&
+          from.dataset.kName === to.dataset?.kName &&
+          from.dataset.kVar === to.dataset?.kVar
+        )
+          return false;
         if (from.tagName === "INPUT" || from.tagName === "SELECT") return true;
         return !from.isEqualNode(to);
       },
     });
   }
+  let sheetCloseTimer;
   function present(html) {
     const open = host.firstElementChild;
     if (html) {
+      clearTimeout(sheetCloseTimer);
       root.querySelector(".app-toast")?.remove();
       const first = !open || open.classList.contains("leaving");
       if (first) {
@@ -893,9 +883,13 @@
           focusOrigin = document.activeElement;
         host.innerHTML = html;
       } else patch(host, html);
+      hydrateKubai(host);
       screen.inert = true;
+      screen.style.transform = "";
+      screen.style.borderRadius = "";
+      root.classList.add("sheet-open");
       const sheet = host.querySelector('[role="dialog"]');
-      if (first) {
+      if (first && sheet) {
         sheet.tabIndex = -1;
         sheet.focus({ preventScroll: true });
       }
@@ -903,12 +897,51 @@
     }
     if (!open || open.classList.contains("leaving")) return;
     screen.inert = false;
+    screen.style.transform = "";
+    screen.style.borderRadius = "";
+    root.classList.remove("sheet-open");
     open.inert = true;
     if (focusOrigin?.isConnected) focusOrigin.focus({ preventScroll: true });
     focusOrigin = null;
     open.classList.add("leaving");
-    if (reduced.matches) open.remove();
-    else setTimeout(() => open.remove(), 300);
+    clearTimeout(sheetCloseTimer);
+    if (reduced.matches) {
+      sheetCloseTimer = setTimeout(() => open.remove(), 140);
+    } else {
+      sheetCloseTimer = setTimeout(() => open.remove(), 300);
+    }
+  }
+  function positionTabInk(prevRect) {
+    const bar = screen.querySelector(".record-tabs");
+    const activeBtn = bar?.querySelector("button.active");
+    const ink = bar?.querySelector(".tab-ink");
+    if (!bar || !activeBtn || !ink) return;
+    const barRect = bar.getBoundingClientRect();
+    const nextRect = activeBtn.getBoundingClientRect();
+    if (!barRect.width || !nextRect.width) return;
+    const scale = barRect.width / bar.offsetWidth || 1;
+    const w = Math.min(36, (nextRect.width / scale) * 0.45);
+    const left =
+      (nextRect.left - barRect.left) / scale +
+      (nextRect.width / scale - w) / 2;
+    ink.style.width = w + "px";
+    ink.style.transform = `translate3d(${left}px,0,0)`;
+    if (prevRect && !reduced.matches) {
+      const prevW = Math.min(36, (prevRect.width / scale) * 0.45);
+      const prevLeft =
+        (prevRect.left - barRect.left) / scale +
+        (prevRect.width / scale - prevW) / 2;
+      ink.getAnimations().forEach((a) => a.cancel());
+      ink.animate(
+        [
+          {
+            transform: `translate3d(${prevLeft}px,0,0) scaleX(${prevW / w})`,
+          },
+          { transform: `translate3d(${left}px,0,0) scaleX(1)` },
+        ],
+        { duration: 220, easing: "cubic-bezier(0.77,0,0.175,1)" },
+      );
+    }
   }
   function render(preserve = false) {
     const pages = {
@@ -933,8 +966,13 @@
     const p = handler(),
       changed = ui.page !== previous,
       old = screen.querySelector(".app-scroll")?.scrollTop || 0;
+    const subTabs = ["records", "meetings", "notes"];
     const tabPages = ["device", "records", "meetings", "notes", "my"];
+    const isSubTab = subTabs.includes(ui.page) && subTabs.includes(previous);
     const tab = tabPages.includes(ui.page) && tabPages.includes(previous);
+    const prevTabRect = isSubTab
+      ? screen.querySelector(".record-tabs button.active")?.getBoundingClientRect()
+      : null;
     const tools =
       ui.page === "my"
         ? '<section class="dev-card phone-tools"><button data-open="left">功能导航</button><button data-open="right">页面说明</button><button data-reset>重置演示</button></section>'
@@ -945,25 +983,69 @@
       `<div class="app-scroll" tabindex="-1">${p.body}${tools}</div>` +
       (p.bottom || "") +
       (ui.batch ? p.floating || "" : "");
-    if (changed) screen.innerHTML = html;
+    if (changed && !isSubTab) screen.innerHTML = html;
     else patch(screen, html);
     for (const img of screen.querySelectorAll("img[data-art]:not([src])"))
       img.src = images[img.dataset.art];
-    screen.querySelector(".app-scroll").scrollTop = preserve ? old : 0;
+    hydrateKubai(screen);
+    const scroller = screen.querySelector(".app-scroll");
+    scroller.scrollTop = preserve ? old : 0;
+    positionTabInk(prevTabRect);
     if (changed && previous) {
       root.querySelector(".app-toast")?.remove();
       screen.getAnimations().forEach((a) => a.cancel());
-      if (!reduced.matches)
-        screen.animate(
+      scroller.getAnimations().forEach((a) => a.cancel());
+      const navTitle = screen.querySelector(".app-nav h2");
+      navTitle?.getAnimations().forEach((a) => a.cancel());
+      if (reduced.matches) {
+        scroller.animate([{ opacity: 0.78 }, { opacity: 1 }], {
+          duration: 130,
+          easing: "ease",
+        });
+      } else if (isSubTab) {
+        const dir =
+          subTabs.indexOf(ui.page) > subTabs.indexOf(previous) ? 1 : -1;
+        scroller.animate(
           [
-            {
-              opacity: 0.4,
-              transform: `translate3d(${tab ? 0 : returning ? -22 : 32}px,0,0)`,
-            },
+            { opacity: 0.72, transform: `translate3d(${dir * 16}px,0,0)` },
             { opacity: 1, transform: "translate3d(0,0,0)" },
           ],
-          { duration: tab ? 125 : 250, easing: "cubic-bezier(.23,1,.32,1)" },
+          { duration: 190, easing: "cubic-bezier(0.23,1,0.32,1)" },
         );
+      } else if (tab) {
+        scroller.animate(
+          [
+            { opacity: 0.72, transform: "translate3d(0,6px,0)" },
+            { opacity: 1, transform: "translate3d(0,0,0)" },
+          ],
+          { duration: 165, easing: "cubic-bezier(0.23,1,0.32,1)" },
+        );
+        const activeIcon = screen.querySelector(".bottom-nav button.active svg");
+        activeIcon?.animate(
+          [
+            { transform: "scale(0.88)" },
+            { transform: "scale(1.06)", offset: 0.55 },
+            { transform: "scale(1)" },
+          ],
+          { duration: 220, easing: "cubic-bezier(0.23,1,0.32,1)" },
+        );
+      } else {
+        const dx = returning ? -20 : 26;
+        scroller.animate(
+          [
+            { opacity: 0.65, transform: `translate3d(${dx}px,0,0)` },
+            { opacity: 1, transform: "translate3d(0,0,0)" },
+          ],
+          { duration: returning ? 200 : 230, easing: "cubic-bezier(0.23,1,0.32,1)" },
+        );
+        navTitle?.animate(
+          [
+            { opacity: 0.5, transform: `translate3d(${dx * 0.45}px,0,0)` },
+            { opacity: 1, transform: "translate3d(0,0,0)" },
+          ],
+          { duration: returning ? 190 : 210, easing: "cubic-bezier(0.23,1,0.32,1)" },
+        );
+      }
     }
     previous = ui.page;
     returning = false;

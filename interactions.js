@@ -1,5 +1,8 @@
 let pendingClick = null;
 const springs = new WeakMap();
+function rubberband(overshoot, dim = 140, c = 0.35) {
+  return (overshoot * dim * c) / (dim + c * Math.abs(overshoot));
+}
 function consumeGesture(e) {
   if (!pendingClick) return false;
   const block =
@@ -25,12 +28,23 @@ function settleCard(wrap, open, velocity = 0) {
     face,
     animate(x, target, {
       type: "spring",
-      duration: 0.5,
-      bounce: 0.2,
+      duration: 0.45,
+      bounce: 0.16,
       velocity,
       onUpdate: draw,
     }),
   );
+}
+function syncSheetVisuals(app, sheet, y, travel) {
+  const progress = Math.min(1, Math.max(0, y / Math.max(1, travel)));
+  sheet.style.transform = "translate3d(0," + y + "px,0)";
+  sheet.parentElement.style.backgroundColor =
+    "rgba(13,15,19," + (0.38 * (1 - progress)).toFixed(3) + ")";
+  const surface = app.querySelector(".surface");
+  if (surface && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const s = 0.968 + 0.032 * progress;
+    surface.style.transform = "scale(" + s.toFixed(4) + ")";
+  }
 }
 function wireGestures() {
   const app = document.getElementById("phone-app");
@@ -43,13 +57,12 @@ function wireGestures() {
     for (const w of app.querySelectorAll(".swipe-open"))
       if (w !== card) settleCard(w, false);
     if (e.target.closest("button,input,select,textarea,a,label")) return;
-    if (
-      sheet &&
-      !e.target.closest(
+    if (sheet) {
+      const handleArea = e.target.closest(
         ".sheet-handle,.sheet-title,.dev-dialog>.dev-setting-line",
-      )
-    )
-      return;
+      );
+      if (!handleArea && sheet.scrollTop > 0) return;
+    }
     if (!sheet && !card) return;
     const face = sheet || card.querySelector(".swipe-front");
     const scale = app.getBoundingClientRect().width / app.offsetWidth;
@@ -92,12 +105,23 @@ function wireGestures() {
         g = null;
         return;
       }
+      // Inside sheet body (non-handle), scrolling upward should scroll normally
+      if (
+        g.sheet &&
+        d < 0 &&
+        g.sheet.scrollHeight > g.sheet.clientHeight + 2
+      ) {
+        g = null;
+        return;
+      }
       g.active = true;
       springs.get(g.face)?.stop();
       g.card?.classList.add("dragging");
       if (g.sheet) {
         g.sheet.parentElement.classList.add("tracking");
         g.sheet.style.transition = "none";
+        const surface = app.querySelector(".surface");
+        if (surface) surface.style.transition = "none";
       }
       g.face.setPointerCapture(g.id);
     }
@@ -106,14 +130,13 @@ function wireGestures() {
     g.delta = d;
     let position = g.start + d;
     if (g.sheet) {
-      position = Math.max(0, position);
-      g.sheet.style.transform = "translateY(" + position + "px)";
-      g.sheet.parentElement.style.backgroundColor =
-        "rgba(13,15,19," + Math.max(0, 0.38 * (1 - position / g.travel)) + ")";
+      if (position < 0) position = -rubberband(-position, 140, 0.35);
+      syncSheetVisuals(app, g.sheet, position, g.travel);
     } else {
-      if (position > 0) position *= 0.1;
-      if (position < -174) position = -174 + (position + 174) * 0.2;
-      g.face.style.transform = "translateX(" + position + "px)";
+      if (position > 0) position = rubberband(position, 120, 0.18);
+      if (position < -174)
+        position = -174 - rubberband(-174 - position, 120, 0.28);
+      g.face.style.transform = "translate3d(" + position + "px,0,0)";
     }
   });
   function finish(e) {
@@ -125,24 +148,68 @@ function wireGestures() {
     pendingClick = { target: drag.face, until: performance.now() + 350 };
     const cancelled = e.type === "pointercancel",
       v = e.timeStamp - drag.time > 50 || cancelled ? 0 : drag.velocity;
-    const distance = drag.start + drag.delta;
+    const rawPos = drag.start + drag.delta;
     if (drag.sheet) {
       const sheet = drag.sheet;
-      sheet.parentElement.classList.remove("tracking");
-      sheet.parentElement.style.backgroundColor = "";
-      sheet.style.transition = "";
-      if (
-        !cancelled &&
-        v >= -200 &&
-        (v > 500 || distance > 0.4 * drag.travel)
-      ) {
-        sheet.querySelector('[aria-label="关闭弹层"]').click();
+      const surface = app.querySelector(".surface");
+      const currentY =
+        rawPos < 0 ? -rubberband(-rawPos, 140, 0.35) : rawPos;
+      const shouldDismiss =
+        !cancelled && v >= -200 && (v > 480 || rawPos > 0.36 * drag.travel);
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const cleanup = () => {
+        sheet.parentElement?.classList.remove("tracking");
+        if (sheet.parentElement) sheet.parentElement.style.backgroundColor = "";
+        sheet.style.transition = "";
+        sheet.style.transform = "";
+        if (surface) {
+          surface.style.transition = "";
+          surface.style.transform = "";
+        }
+      };
+      if (shouldDismiss) {
+        if (reduced) {
+          cleanup();
+          sheet.querySelector('[aria-label="关闭弹层"]')?.click();
+        } else {
+          springs.get(sheet)?.stop();
+          const ctrl = animate(currentY, drag.travel + 24, {
+            type: "spring",
+            duration: 0.3,
+            bounce: 0,
+            velocity: Math.max(v, 260),
+            onUpdate: (y) => syncSheetVisuals(app, sheet, y, drag.travel),
+            onComplete: () => {
+              sheet.parentElement?.classList.remove("tracking");
+              if (surface) {
+                surface.style.transition = "";
+                surface.style.transform = "";
+              }
+              sheet.querySelector('[aria-label="关闭弹层"]')?.click();
+            },
+          });
+          springs.set(sheet, ctrl);
+        }
+      } else {
+        if (reduced) {
+          cleanup();
+        } else {
+          springs.get(sheet)?.stop();
+          const ctrl = animate(currentY, 0, {
+            type: "spring",
+            duration: 0.4,
+            bounce: 0.08,
+            velocity: v,
+            onUpdate: (y) => syncSheetVisuals(app, sheet, y, drag.travel),
+            onComplete: cleanup,
+          });
+          springs.set(sheet, ctrl);
+        }
       }
-      sheet.style.transform = "";
     } else
       settleCard(
         drag.card,
-        !cancelled && v < 200 && (v < -500 || distance < -78),
+        !cancelled && v < 200 && (v < -480 || rawPos < -78),
         v,
       );
   }
@@ -162,6 +229,21 @@ function wireGestures() {
   app.addEventListener("click", (e) => {
     if (e.target.matches(".dev-overlay"))
       e.target.querySelector(".dev-dialog-close")?.click();
+    // Crisp tactile micro-pop on todo check & favorite toggle
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const pop = e.target.closest(".check-circle, .favorite");
+      if (pop) {
+        pop.getAnimations().forEach((a) => a.cancel());
+        pop.animate(
+          [
+            { transform: "scale(0.86)" },
+            { transform: "scale(1.12)", offset: 0.52 },
+            { transform: "scale(1)" },
+          ],
+          { duration: 220, easing: "cubic-bezier(0.23,1,0.32,1)" },
+        );
+      }
+    }
   });
   app.addEventListener("input", (e) => {
     const input = e.target;
