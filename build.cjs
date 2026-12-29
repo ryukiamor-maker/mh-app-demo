@@ -23,6 +23,7 @@ const KUBAI_MAP = {
   RotateCcw: "rotate-ccw",
   Maximize: "maximize",
   Minimize: "minimize",
+  PanelLeftClose: "panel-left-close",
   PanelLeft: "panel-left-open",
   PanelRight: "panel-right",
   PanelRightClose: "panel-right-close",
