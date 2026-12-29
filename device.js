@@ -118,7 +118,7 @@
       action,
       `<span class="dev-switch ${on ? "on" : ""}" aria-hidden="true"><i></i></span>`,
       "dev-switch-button",
-      `aria-label="${name}${on ? "已开启" : "已关闭"}" aria-pressed="${on}" ${attrs}`,
+      `aria-label="${name}" role="switch" aria-checked="${on}" ${attrs}`,
     );
   const options = (items, current, action, key = "value") =>
     `<div class="dev-options">${items.map((x) => b(action, esc(x), x === current ? "selected" : "", `data-${key}="${esc(x)}" aria-pressed="${x === current}"`)).join("")}</div>`;
@@ -154,10 +154,10 @@
     const ready = canControl();
     let summary =
       state.summary === "working"
-        ? "正在总结…"
+        ? "总结中"
         : state.summary === "failed"
           ? "总结失败，点击重试"
-          : "查看新记录";
+          : "总结成功，查看新记录";
     if (!state.login) summary = "登录后查看记录";
     else if (!state.network) summary = "当前无网络";
     const actions = modes
@@ -173,8 +173,19 @@
       .join("");
     const link = (page, label, icon, extra = "", value = "") =>
       row(glyph(icon, "outline") + label, value, "go", goto(page, extra));
-    const metro = glyph("Metronome", "fill");
-    const player = `<div class="dev-player"><div><b>${tracks[state.track]}</b><small>模拟播放 · 静音</small></div><div>${b("volume", glyph("Volume2", "outline"), "dev-player-button", 'aria-label="播放器音量"')}${b("previous", glyph("SkipBack", "fill"), "dev-player-button", 'aria-label="上一首"')}${b("music", glyph(state.musicPlaying ? "Pause" : "Play", "fill"), "dev-player-button", `aria-label="${state.musicPlaying ? "暂停" : "播放"}示例歌曲"`)}${b("next", glyph("SkipForward", "fill"), "dev-player-button", 'aria-label="下一首"')}</div></div>`;
+    const soundLabel = state.dolby ? "杜比音效已开启" : state.eq + "模式";
+    const tempo = state.metro.enabled
+      ? state.metro.bpm + " 次/分钟 · 已开启"
+      : "去设置";
+    const shortcut = (action, label, caption, symbol, attrs = "") =>
+      b(
+        action,
+        `<b>${label}</b><span>${caption}${i("next")}</span>
+        <div class="shortcut-art" aria-hidden="true"><i></i>${glyph(symbol, "fill")}</div>`,
+        "dev-shortcut",
+        attrs,
+      );
+    const player = `<div class="dev-player"><div><b>${tracks[state.track]}</b><small>播放器操作示例 · 不出声</small></div><div>${b("volume", glyph("Volume2", "outline"), "dev-player-button", 'aria-label="播放器音量"')}${b("previous", glyph("SkipBack", "fill"), "dev-player-button", 'aria-label="上一首示例歌曲"')}${b("music", glyph(state.musicPlaying ? "Pause" : "Play", "fill"), "dev-player-button", `aria-label="${state.musicPlaying ? "暂停" : "播放"}示例歌曲"`)}${b("next", glyph("SkipForward", "fill"), "dev-player-button", 'aria-label="下一首示例歌曲"')}</div></div>`;
     return {
       header: api.nav(
         b(
@@ -185,7 +196,7 @@
         ),
         b(
           "go",
-          glyph("Bell", "outline"),
+          glyph("Mail", "outline"),
           "icon-btn",
           goto("messages") + ' aria-label="消息"',
         ),
@@ -198,19 +209,22 @@
       ),
       body: `<div class="device-page dashboard">
       <div class="hero">
-        <img class="product" draggable="false" data-art="device" alt="MH 耳机">
-        ${b("connection", `<i></i>${connectionLabels[state.connection]}<em></em><span class="charge"><span style="width:${state.bound ? state.battery : 0}%"></span></span>${state.bound ? state.battery + "%" : "—"}`, "status-pill " + (ready ? "connected" : ""))}
+        <div class="product-view"><img class="product" draggable="false" data-art="device" alt="MH 耳机产品图"></div>
+        <div class="device-meta">
+          <span class="charge-level"><span class="battery-meter"><i style="width:${state.bound ? state.battery : 0}%"></i></span>${state.bound ? state.battery + "%" : "—"}</span>
+          ${b("connection", `<i></i>${connectionLabels[state.connection]}`, "status-pill " + (ready ? "connected" : state.connection))}
+        </div>
       </div>
-      ${state.bound ? "" : hint("MH 已解除绑定。点击上方设备名称可重新添加。")}
+      ${state.bound ? "" : hint("当前耳机已解除绑定。可在设备选择页重新模拟添加。")}
       <div class="dev-shortcuts">
-       ${b("summary", `<div><span class="shortcut-badge coral">${glyph("AudioLines", "outline")}</span>${i("next")}</div><b>随心记</b><span>${summary === "查看新记录" ? '<i class="notification"></i>总结完成 · ' : ""}${summary}</span>`, "dev-shortcut")}
-       ${b("go", `<div><span class="shortcut-badge amber">${metro}</span>${i("next")}</div><b>节拍器</b><span>${state.metro.bpm} BPM · ${state.metro.enabled ? "已开启" : "未开启"}</span>`, "dev-shortcut", goto("metronome"))}
+        ${shortcut("summary", "随心记", summary, "Mic")}
+        ${shortcut("go", "节拍器", tempo, "Metronome", goto("metronome"))}
       </div>
       <section class="dev-card dolby"><div class="dev-setting-line"><div class="dolby-symbol"></div><div><b>杜比音效</b><p>丰富声音层次与空间感</p></div>${switchButton("杜比音效", state.dolby, "dolby")}</div></section>
-      <section class="dev-card tuning">${b("go", `<b>音效模式</b><small>${state.dolby ? "杜比音效已开启" : state.eq}${i("next")}</small>`, "tuning-title", goto("eq"))}<div class="dev-modes">${actions}</div></section>
-      ${card(link("voiceSettings", "运动数据播报设置", "Volume2") + link("platforms", "绑定运动平台", "Activity", 'data-group="sport"') + link("platforms", "绑定音乐平台", "Music2", 'data-group="music"') + link("dualDevice", "双设备连接", "MonitorSmartphone", "", state.dual ? "已开启" : "已关闭"))}
+      <section class="dev-card tuning"><div class="dev-setting-line"><b>音效模式</b><small>${soundLabel}</small></div><div class="dev-modes">${actions}</div></section>
+      ${card(link("voiceSettings", "运动数据播报设置", "Volume2") + link("platforms", "绑定运动平台", "Activity", 'data-group="sport"') + link("platforms", "绑定音乐平台", "Music2", 'data-group="music"') + link("dualDevice", "双设备连接", "Bluetooth", "", state.dual ? "已开启" : "已关闭"))}
       ${player}</div>`,
-      bottom: api.bottom("device"),
+      bottom: "device",
       floating: overlay(),
     };
   }
@@ -293,7 +307,7 @@
         Object.entries(state.buttons)
           .map(
             ([gesture, action]) =>
-              `<label class="dev-select-row"><span>${gesture}</span><select data-dev-button="${gesture}" aria-label="${gesture}对应功能">${acts.map((a) => `<option ${action === a ? "selected" : ""}>${a}</option>`).join("")}</select></label>`,
+              `<label class="dev-select-row"><span>${gesture}</span><span class="key-action"><select data-dev-button="${gesture}" aria-label="${gesture}对应功能">${acts.map((a) => `<option ${action === a ? "selected" : ""}>${a}</option>`).join("")}</select>${glyph("ChevronsUpDown")}</span></label>`,
           )
           .join(""),
       )}${hint("双击、三击、长按来自更新后的设计稿。修改仅保存为演示设置，不发送到真实耳机。")}`,
@@ -397,7 +411,7 @@
     return {
       header: api.nav("我的", ""),
       body: `<div class="device-page">${card(`<div class="dev-profile-placeholder">${glyph("UserRound", "fill")}</div><h3 style="text-align:center">${state.login ? "演示账号已登录" : "当前未登录"}</h3><p class="dev-copy" style="text-align:center">不使用真实账号信息</p>`)}${primary("login", state.login ? "切换为未登录演示" : "模拟登录")}${hint("本次需求包未展开「我的」页面，当前仅保留底部入口与登录状态示例。")}</div>`,
-      bottom: api.bottom("my"),
+      bottom: "my",
       floating: overlay(),
     };
   }
@@ -871,6 +885,7 @@
     pages,
     handle,
     beforeNavigate,
+    eqDirty,
     reset() {
       state = defaults();
       eqDraft = null;

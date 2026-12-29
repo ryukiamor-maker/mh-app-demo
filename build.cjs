@@ -7,6 +7,8 @@ const read = (name) => fs.readFileSync(name, "utf8");
 // Static Kubai Icons (line style) — supports both outline (线性) and fill (面性) variants with zero icon animations
 const KUBAI_MAP = {
   Bell: "bell",
+  Home: "home",
+  Mail: "mail",
   Settings: "settings",
   Headphones: "headphones",
   AudioLines: "audio-lines",
@@ -42,6 +44,7 @@ const KUBAI_MAP = {
   ChartColumn: "chart-histogram",
   Tags: "tags",
   UserRound: "user-round",
+  User: "user",
   FileText: "file-text",
   ListTodo: "list-todo",
   Mic: "mic",
@@ -76,10 +79,12 @@ const KUBAI_MAP = {
 
 // Icons that are used in solid/面性 ("fill") variant in the UI
 const SOLID_KEYS = new Set([
+  "Home",
   "Headphones",
   "ChartNoAxesColumn",
   "ChartColumn",
   "UserRound",
+  "User",
   "Metronome",
   "AudioLines",
   "BookOpen",
@@ -147,7 +152,15 @@ const glyph = (name, variant = 'outline') => {
 };
 `;
 
-  const files = ["data", "shell", "device", "map", "records", "interactions"];
+  const files = [
+    "data",
+    "shell",
+    "device",
+    "map",
+    "navigation",
+    "records",
+    "interactions",
+  ];
   const js = files.map((f) => read(f + ".js")).join("\n;\n");
   const images = Object.fromEntries(
     ["device", "map"].map((k) => [
@@ -174,14 +187,19 @@ const glyph = (name, variant = 'outline') => {
     legalComments: "inline",
   }).outputFiles[0].text;
 
-  const kubaiLic = fs.existsSync(path.join("node_modules", "kubai-icons", "LICENSE"))
-    ? "kubai-icons\n" + read(path.join("node_modules", "kubai-icons", "LICENSE"))
+  const kubaiLic = fs.existsSync(
+    path.join("node_modules", "kubai-icons", "LICENSE"),
+  )
+    ? "kubai-icons\n" +
+      read(path.join("node_modules", "kubai-icons", "LICENSE"))
     : "";
   const rawCredits = read("THIRD_PARTY.txt");
   const credits = (
     rawCredits.includes("kubai-icons")
       ? rawCredits
-      : kubaiLic + "\n\n" + rawCredits.replace(/^lucide[\s\S]*?(?=\nmorphdom\n)/, "")
+      : kubaiLic +
+        "\n\n" +
+        rawCredits.replace(/^lucide[\s\S]*?(?=\nmorphdom\n)/, "")
   ).replaceAll("--", "—");
 
   const html =
@@ -193,7 +211,11 @@ const glyph = (name, variant = 'outline') => {
       .replace(/\^(\w+)\^/g, (_, n) => artOutline[n] || artOutline.CircleDot)
       .replace(
         "__CSS__",
-        () => read("base.css") + read("studio.css") + read("app.css"),
+        () =>
+          read("base.css") +
+          read("studio.css") +
+          read("app.css") +
+          read("mobile.css"),
       )
       .replace("__JS__", () => bundle.replaceAll("</script", "<\\/script"));
 

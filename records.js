@@ -324,6 +324,8 @@
     note: "n1",
     meeting: "m1",
     history: [],
+    tabScroll: {},
+    lastRecordsPage: "records",
     aiTab: "todo",
     expanded: false,
     batch: false,
@@ -461,25 +463,14 @@
       ["notes", "随心记录"],
     ]
       .map(([p, l]) =>
-        btn("tab", l, ui.page === p ? "active" : "", `data-page="${p}"`),
-      )
-      .join("")}<i class="tab-ink" aria-hidden="true"></i></div>`;
-  const bottom = (active = "records") =>
-    `<div class="bottom-nav">${[
-      ["device", "home", "设备"],
-      ["records", "log", "记录"],
-      ["my", "user", "我的"],
-    ]
-      .map(([p, i, l]) =>
         btn(
-          "nav",
-          icon(i, "fill") + l,
-          active === p ? "active" : "",
-          `data-page="${p}"`,
+          "tab",
+          l,
+          ui.page === p ? "active" : "",
+          `data-page="${p}" aria-pressed="${ui.page === p}"`,
         ),
       )
-      .join("")}</div>`;
-
+      .join("")}<i class="tab-ink" aria-hidden="true"></i></div>`;
   const listHeader = () =>
     nav(
       "设备记录",
@@ -531,7 +522,7 @@
         `<div class="date-row"><span>运动记录</span>${filterButton()}</div>` +
         chips() +
         groupByDate(listFilter(data.sports), sportCard),
-      bottom: bottom(),
+      bottom: "records",
     };
   }
   function notes() {
@@ -544,7 +535,7 @@
           listFilter(data.notes.filter((n) => !n.hiddenFromList)),
           noteCard,
         ),
-      bottom: bottom(),
+      bottom: "records",
     };
   }
   function meetings() {
@@ -558,7 +549,7 @@
           (m) =>
             `<article class="note-card" data-a="meeting" data-id="${m.id}" tabindex="0" role="button"><div class="note-title">${m.title}</div>${favorite("meetings", m)}<div class="note-meta"><span>${m.time} 开始</span><span>30 分钟</span><span>${data.tasks.filter((t) => t.meeting === m.id && t.status === "open").length} 待办</span></div><div class="note-excerpt">${m.summary}</div></article>`,
         ),
-      bottom: bottom(),
+      bottom: "records",
     };
   }
   function scopeTasks() {
@@ -847,10 +838,23 @@
   let returning = false,
     focusOrigin;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  root.innerHTML = `<div class="statusbar"><span>9:41</span><div class="island"></div><div class="reception"><i></i>${glyph("Wifi")}<span class="battery"></span></div></div><div class="surface"></div><div class="home-indicator"></div><div class="sheet-host"></div>`;
-  const screen = root.querySelector(".surface"),
+  root.innerHTML = `<div class="statusbar"><span>9:41</span><div class="island"></div><div class="reception"><i></i>${glyph("Wifi")}<span class="battery"></span></div></div><div class="surface"><div class="page-deck"></div></div><div class="home-indicator"></div><div class="sheet-host"></div>`;
+  const surface = root.querySelector(".surface"),
+    syncDock = installNavigation(surface, reduced),
+    screen = surface.querySelector(".page-deck"),
     host = root.querySelector(".sheet-host");
-  let previous = "";
+  const swipe = installBackSwipe(
+    surface,
+    screen,
+    reduced,
+    () => ui,
+    back,
+    previewPage,
+  );
+  let previous = "",
+    renderedHTML = "";
+  // Re-measure the record segment after a rotation or a desktop resize.
+  new ResizeObserver(() => positionTabInk(null)).observe(surface);
   function patch(node, html) {
     const template = document.createElement("div");
     template.innerHTML = html;
@@ -876,9 +880,9 @@
           focusOrigin = document.activeElement;
         host.innerHTML = html;
       } else patch(host, html);
-      screen.inert = true;
-      screen.style.transform = "";
-      screen.style.borderRadius = "";
+      surface.inert = true;
+      surface.style.transform = "";
+      surface.style.borderRadius = "";
       root.classList.add("sheet-open");
       const sheet = host.querySelector('[role="dialog"]');
       if (first && sheet) {
@@ -888,13 +892,18 @@
       return;
     }
     if (!open || open.classList.contains("leaving")) return;
-    screen.inert = false;
-    screen.style.transform = "";
-    screen.style.borderRadius = "";
+    surface.inert = false;
+    surface.style.transition = "";
+    surface.style.transform = "";
+    surface.style.borderRadius = "";
     root.classList.remove("sheet-open");
     open.inert = true;
     if (focusOrigin?.isConnected) focusOrigin.focus({ preventScroll: true });
     focusOrigin = null;
+    if (open.dataset.dismissed) {
+      open.remove();
+      return;
+    }
     open.classList.add("leaving");
     clearTimeout(sheetCloseTimer);
     if (reduced.matches) {
@@ -931,26 +940,52 @@
       );
     }
   }
+  const pages = {
+    records,
+    notes,
+    meetings,
+    sportDetail,
+    noteDetail,
+    meetingDetail,
+    todos,
+    overview,
+    tags,
+  };
+  function pageHandler(name) {
+    return (
+      pages[name] || window.MH_DEVICE?.pages[name] || window.MH_MAP?.pages[name]
+    );
+  }
+  function pageMarkup(p) {
+    const tools =
+      ui.page === "my"
+        ? `<section class="dev-card phone-tools"><button data-open="left">${glyph("PanelLeft")}功能导航</button><button data-open="right">${glyph("FileText")}页面说明</button><button data-reset>${glyph("RotateCcw")}重置演示</button></section>`
+        : "";
+    return (
+      p.header +
+      `<div class="app-scroll" tabindex="-1">${p.body}${tools}</div>` +
+      (ui.batch ? p.floating || "" : "")
+    );
+  }
+  function previewPage(entry) {
+    // Form drafts and map transforms belong to the live editor. For other
+    // routes, render the previous context with the latest device and list data.
+    if (entry.page === "customEq" || entry.page === "mapView") return null;
+    const current = ui;
+    try {
+      ui = { ...current, ...entry, batch: false, overlay: null };
+      return pageMarkup(pageHandler(entry.page)());
+    } finally {
+      ui = current;
+    }
+  }
   function render(preserve = false) {
-    const pages = {
-      records,
-      notes,
-      meetings,
-      sportDetail,
-      noteDetail,
-      meetingDetail,
-      todos,
-      overview,
-      tags,
-    };
-    const handler =
-      pages[ui.page] ||
-      window.MH_DEVICE?.pages[ui.page] ||
-      window.MH_MAP?.pages[ui.page];
+    const handler = pageHandler(ui.page);
     if (!handler) {
       showToast("该页面尚未开放");
       return;
     }
+    swipe.reset();
     const p = handler(),
       changed = ui.page !== previous,
       old = screen.querySelector(".app-scroll")?.scrollTop || 0;
@@ -959,26 +994,38 @@
     const isSubTab = subTabs.includes(ui.page) && subTabs.includes(previous);
     const tab = tabPages.includes(ui.page) && tabPages.includes(previous);
     const prevTabRect = isSubTab
-      ? screen.querySelector(".record-tabs button.active")?.getBoundingClientRect()
+      ? screen
+          .querySelector(".record-tabs button.active")
+          ?.getBoundingClientRect()
       : null;
-    const tools =
-      ui.page === "my"
-        ? '<section class="dev-card phone-tools"><button data-open="left">功能导航</button><button data-open="right">页面说明</button><button data-reset>重置演示</button></section>'
-        : "";
-    root.dataset.page = ui.page;
-    const html =
-      p.header +
-      `<div class="app-scroll" tabindex="-1">${p.body}${tools}</div>` +
-      (p.bottom || "") +
-      (ui.batch ? p.floating || "" : "");
+    if (changed && tabPages.includes(previous)) ui.tabScroll[previous] = old;
+    if (subTabs.includes(ui.page)) ui.lastRecordsPage = ui.page;
+    root.dataset.page = surface.dataset.view = ui.page;
+    if (returning === "swiped") surface.classList.add("settled");
+    syncDock(p.bottom);
+    const html = pageMarkup(p);
+    renderedHTML = html;
     if (changed && !isSubTab) screen.innerHTML = html;
     else patch(screen, html);
     for (const img of screen.querySelectorAll("img[data-art]:not([src])"))
       img.src = images[img.dataset.art];
     const scroller = screen.querySelector(".app-scroll");
-    scroller.scrollTop = preserve ? old : 0;
+    scroller.scrollTop = preserve
+      ? old
+      : tab && changed
+        ? ui.tabScroll[ui.page] || 0
+        : 0;
+    const onScroll = () => {
+      surface.classList.toggle("scrolled", scroller.scrollTop > 8);
+    };
+    scroller.onscroll = onScroll;
+    onScroll();
     positionTabInk(prevTabRect);
-    if (changed && previous) {
+    if (returning === "swiped") {
+      surface.getBoundingClientRect();
+      surface.classList.remove("settled");
+      root.querySelector(".app-toast")?.remove();
+    } else if (changed && previous) {
       root.querySelector(".app-toast")?.remove();
       screen.getAnimations().forEach((a) => a.cancel());
       scroller.getAnimations().forEach((a) => a.cancel());
@@ -1014,14 +1061,20 @@
             { opacity: 0.65, transform: `translate3d(${dx}px,0,0)` },
             { opacity: 1, transform: "translate3d(0,0,0)" },
           ],
-          { duration: returning ? 200 : 230, easing: "cubic-bezier(0.23,1,0.32,1)" },
+          {
+            duration: returning ? 200 : 230,
+            easing: "cubic-bezier(0.23,1,0.32,1)",
+          },
         );
         navTitle?.animate(
           [
             { opacity: 0.5, transform: `translate3d(${dx * 0.45}px,0,0)` },
             { opacity: 1, transform: "translate3d(0,0,0)" },
           ],
-          { duration: returning ? 190 : 210, easing: "cubic-bezier(0.23,1,0.32,1)" },
+          {
+            duration: returning ? 190 : 210,
+            easing: "cubic-bezier(0.23,1,0.32,1)",
+          },
         );
       }
     }
@@ -1058,14 +1111,20 @@
   function go(page, id, replace = false) {
     if (window.MH_DEVICE?.beforeNavigate?.(page) === false) return;
     if (window.MH_DEVICE?.state) window.MH_DEVICE.state.overlay = null;
-    if (!replace && ui.page !== page)
-      ui.history.push({
+    if (!replace && ui.page !== page) {
+      const entry = {
         page: ui.page,
         sport: ui.sport,
         note: ui.note,
         meeting: ui.meeting,
-        scroll: $(".app-scroll")?.scrollTop || 0,
-      });
+        scroll: screen.querySelector(".app-scroll")?.scrollTop || 0,
+      };
+      swipe.remember(
+        entry,
+        ["customEq", "mapView"].includes(entry.page) ? renderedHTML : null,
+      );
+      ui.history.push(entry);
+    }
     ui.page = page;
     if (page === "sportDetail" && id) ui.sport = id;
     if (page === "noteDetail" && id) ui.note = id;
@@ -1087,11 +1146,11 @@
     }
     render();
   }
-  function back() {
+  function back(swiped = false) {
     if (window.MH_DEVICE?.beforeNavigate?.("$back") === false) return;
     if (window.MH_DEVICE?.state) window.MH_DEVICE.state.overlay = null;
     const old = ui.history.pop();
-    returning = true;
+    returning = swiped === true ? "swiped" : true;
     if (old) {
       Object.assign(ui, {
         page: old.page,
@@ -1103,7 +1162,9 @@
       ui.overlay = null;
       ui.playing = null;
       render();
-      $(".app-scroll").scrollTop = old.scroll;
+      const scroller = screen.querySelector(".app-scroll");
+      scroller.scrollTop = old.scroll;
+      scroller.onscroll();
     } else
       go(window.MH_DEVICE.pages[ui.page] ? "device" : "records", null, true);
   }
@@ -1446,8 +1507,19 @@
       }
       case "nav":
         if (el.closest(".bottom-nav")) {
+          const target =
+            el.dataset.page === "records"
+              ? ui.lastRecordsPage
+              : el.dataset.page;
+          if (target === ui.page) {
+            screen.querySelector(".app-scroll").scrollTo({
+              top: 0,
+              behavior: reduced.matches ? "instant" : "smooth",
+            });
+            break;
+          }
           ui.history = [];
-          go(el.dataset.page, null, true);
+          go(target, null, true);
         } else go(el.dataset.page);
         break;
       case "tab":
@@ -1824,7 +1896,6 @@
     btn,
     icon,
     nav,
-    bottom,
     escape,
     metric,
     data: () => data,

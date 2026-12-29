@@ -42,7 +42,7 @@ function syncSheetVisuals(app, sheet, y, travel) {
     "rgba(13,15,19," + (0.38 * (1 - progress)).toFixed(3) + ")";
   const surface = app.querySelector(".surface");
   if (surface && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const s = 0.968 + 0.032 * progress;
+    const s = 0.964 + 0.036 * progress;
     surface.style.transform = "scale(" + s.toFixed(4) + ")";
   }
 }
@@ -66,7 +66,6 @@ function wireGestures() {
     if (!sheet && !card) return;
     const face = sheet || card.querySelector(".swipe-front");
     const scale = app.getBoundingClientRect().width / app.offsetWidth;
-    const matrix = new DOMMatrix(getComputedStyle(face).transform);
     g = {
       sheet,
       card,
@@ -75,7 +74,7 @@ function wireGestures() {
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
-      start: sheet ? matrix.m42 : matrix.m41,
+      start: 0,
       travel: sheet ? sheet.offsetHeight : 174,
       velocity: 0,
       delta: 0,
@@ -106,15 +105,13 @@ function wireGestures() {
         return;
       }
       // Inside sheet body (non-handle), scrolling upward should scroll normally
-      if (
-        g.sheet &&
-        d < 0 &&
-        g.sheet.scrollHeight > g.sheet.clientHeight + 2
-      ) {
+      if (g.sheet && d < 0 && g.sheet.scrollHeight > g.sheet.clientHeight + 2) {
         g = null;
         return;
       }
       g.active = true;
+      const now = new DOMMatrix(getComputedStyle(g.face).transform);
+      g.start = g.sheet ? now.m42 : now.m41;
       springs.get(g.face)?.stop();
       g.card?.classList.add("dragging");
       if (g.sheet) {
@@ -149,11 +146,11 @@ function wireGestures() {
     const cancelled = e.type === "pointercancel",
       v = e.timeStamp - drag.time > 50 || cancelled ? 0 : drag.velocity;
     const rawPos = drag.start + drag.delta;
+    if (!drag.face.isConnected) return;
     if (drag.sheet) {
       const sheet = drag.sheet;
       const surface = app.querySelector(".surface");
-      const currentY =
-        rawPos < 0 ? -rubberband(-rawPos, 140, 0.35) : rawPos;
+      const currentY = rawPos < 0 ? -rubberband(-rawPos, 140, 0.35) : rawPos;
       const shouldDismiss =
         !cancelled && v >= -200 && (v > 480 || rawPos > 0.36 * drag.travel);
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -180,11 +177,10 @@ function wireGestures() {
             velocity: Math.max(v, 260),
             onUpdate: (y) => syncSheetVisuals(app, sheet, y, drag.travel),
             onComplete: () => {
-              sheet.parentElement?.classList.remove("tracking");
-              if (surface) {
-                surface.style.transition = "";
-                surface.style.transform = "";
-              }
+              if (!sheet.isConnected) return;
+              // The spring already took this sheet off screen. Skip the
+              // separate CSS exit used by the close and backdrop buttons.
+              sheet.parentElement.dataset.dismissed = "true";
               sheet.querySelector('[aria-label="关闭弹层"]')?.click();
             },
           });
@@ -262,3 +258,67 @@ function paintRange(input) {
   const fraction = (+input.value - input.min) / (input.max - input.min);
   input.style.setProperty("--progress", fraction * 100 + "%");
 }
+
+// Switches accept a short tap or a horizontal thumb drag. Vertical drags
+// stay with the page, and the existing action still enforces device state.
+function wireSwitches(app) {
+  let drag;
+  app.addEventListener("pointerdown", (e) => {
+    const button = e.target.closest(".dev-switch-button");
+    if (!button || !e.isPrimary || e.button !== 0) return;
+    const track = button.querySelector(".dev-switch");
+    const thumb = track.querySelector("i");
+    const scale = track.getBoundingClientRect().width / track.offsetWidth;
+    const travel = track.offsetWidth - thumb.offsetWidth - 2 * thumb.offsetLeft;
+    const on = track.classList.contains("on");
+    drag = {
+      button,
+      track,
+      thumb,
+      on,
+      travel,
+      scale,
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      active: false,
+    };
+  });
+  app.addEventListener("pointermove", (e) => {
+    const g = drag;
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x;
+    if (!g.active) {
+      if (Math.abs(dx) < 4) return;
+      if (Math.abs(e.clientY - g.y) > Math.abs(dx)) {
+        drag = null;
+        return;
+      }
+      g.button.setPointerCapture(e.pointerId);
+      g.active = true;
+      g.track.classList.add("tracking");
+    }
+    const offset = Math.max(
+      0,
+      Math.min(g.travel, (g.on ? g.travel : 0) + dx / g.scale),
+    );
+    g.target = offset >= g.travel / 2;
+    g.thumb.style.transform = `translateX(${offset}px)`;
+    g.track.classList.toggle("on", g.target);
+  });
+  function finish(e) {
+    const g = drag;
+    if (!g || e.pointerId !== g.id) return;
+    drag = null;
+    if (!g.active) return;
+    pendingClick = { target: g.button, until: performance.now() + 350 };
+    g.track.classList.remove("tracking");
+    g.track.classList.toggle("on", g.on);
+    g.thumb.style.transform = "";
+    if (e.type === "pointerup" && g.on !== g.target && g.button.isConnected)
+      g.button.click();
+  }
+  document.addEventListener("pointerup", finish);
+  document.addEventListener("pointercancel", finish);
+}
+wireSwitches(document.getElementById("phone-app"));
