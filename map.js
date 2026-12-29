@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+  const apiEscape = (s) => api.escape(s);
   let api,
     zoom = 1,
     offset = { x: 0, y: 0 },
@@ -20,7 +21,7 @@
     );
     return {
       header: api.nav("运动路线"),
-      body: `<div class="map-heading"><b>${s.name}</b><span>${s.date} · ${s.km} 公里</span></div><div class="map-gesture-help">拖动查看路线 · 滚轮或 + / − 缩放</div><div id="map-canvas" class="map-canvas" tabindex="0" aria-label="可拖拽缩放的路线示意图"><div class="map-transform" style="transform:translate(${offset.x}px,${offset.y}px) scale(${zoom})">${image()}${notes.map((n, i) => b("locate", api.icon("mic", "fill"), "map-record-pin", `data-id="${n.id}" style="left:${i ? 64 : 26}%;top:${i ? 58 : 35}%" aria-label="定位${n.time}的音频"`)).join("")}</div><div class="map-tools">${b("plus", api.icon("plus"), "", 'aria-label="放大地图"')}${b("minus", api.icon("minus"), "", 'aria-label="缩小地图"')}${b("reset", "复位", "", 'aria-label="重置地图位置"')}</div><div class="map-scale">${zoom.toFixed(1)} 倍</div></div><div class="map-service-note"><b>地图服务说明</b>正式产品需要接入地图服务，展示真实路线并支持移动与缩放。本原型使用设计稿中的地图图片模拟交互，不读取位置或请求在线地图。</div><div class="section-label">路线上的随心记</div>${notes.map((n) => b("locate", `<span><b>${n.time}</b><small>${n.km} 公里处 · ${n.title}</small></span>${api.icon("next")}`, "map-note-link", `data-id="${n.id}"`)).join("")}`,
+      body: `<div class="map-heading"><b>${s.name}</b><span>${s.date} · ${s.km} 公里</span></div><div class="map-gesture-help">拖动查看路线 · 滚轮或 + / − 缩放</div><div id="map-canvas" class="map-canvas" tabindex="0" aria-label="可拖拽缩放的路线示意图"><div class="map-transform" style="transform:translate(${offset.x}px,${offset.y}px) scale(${zoom})">${image()}${notes.map((n, i) => b("locate", api.icon("mic"), "map-record-pin", `data-id="${n.id}" style="left:${i ? 64 : 26}%;top:${i ? 58 : 35}%" aria-label="定位${n.time}的音频"`)).join("")}</div><div class="map-tools">${b("plus", "＋", "", 'aria-label="放大地图"')}${b("minus", "−", "", 'aria-label="缩小地图"')}${b("reset", "复位", "", 'aria-label="重置地图位置"')}</div><div class="map-scale">${zoom.toFixed(1)} 倍</div></div><div class="section-label">路线上的随心记</div>${notes.map((n) => b("locate", `<span><b>${n.time}</b><small>${n.km} 公里处 · ${apiEscape(n.title)}</small></span>${api.icon("next")}`, "map-note-link", `data-id="${n.id}"`)).join("")}`,
     };
   }
   function transform(smooth = false) {
@@ -44,21 +45,7 @@
     transform(smooth);
   }
   function locate(id) {
-    if (api.ui().history[api.ui().history.length - 1]?.page === "sportDetail")
-      api.back();
-    else api.go("sportDetail", api.ui().sport, true);
-    const audio = document.getElementById("audio-" + id);
-    audio?.scrollIntoView({
-      block: "start",
-      behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
-    document
-      .querySelectorAll(".audio-card")
-      .forEach((n) => n.classList.remove("located-audio"));
-    audio?.classList.add("located-audio");
-    api.showToast("已定位到对应音频，可进入同一条随心记");
+    api.go("noteDetail", id);
   }
   function handle(a, el) {
     switch (a) {

@@ -215,7 +215,9 @@ const glyph = (name, variant = 'outline') => {
           read("base.css") +
           read("studio.css") +
           read("app.css") +
-          read("mobile.css"),
+          read("mobile.css") +
+          read("views.css") +
+          read("v6.css"),
       )
       .replace("__JS__", () => bundle.replaceAll("</script", "<\\/script"));
 

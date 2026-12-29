@@ -1,0 +1,731 @@
+.jumpv {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+.jumpv button {
+  font: 12px inherit;
+  font-size: 12px;
+  padding: 7px 14px;
+  border: 1px solid #d6d6d6;
+  border-radius: 6px;
+  color: #454545;
+  background: white;
+}
+.jumpv button:hover {
+  background: #e4e4e4;
+}
+#phone-app .record-tabs {
+  display: flex;
+  justify-content: space-around;
+  gap: 4px;
+}
+#phone-app .record-tabs button {
+  font-size: 14px !important;
+  white-space: nowrap;
+}
+#phone-app .vbody {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  padding-bottom: 25px;
+}
+#phone-app .vbox {
+  padding: 15px;
+  margin: 10px 0;
+  background: #f4f4f4;
+  border: 1px solid #ebebeb;
+  border-radius: 13px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#phone-app .vbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 9px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#phone-app .vb {
+  font-size: 12px !important;
+  background: #f2f2f2 !important;
+  border: 1px solid #dedede !important;
+  border-radius: 9px !important;
+  color: #363636 !important;
+  padding: 9px 12px !important;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#phone-app .vb:hover,
+#phone-app .vrow:hover {
+  background: #e5e5e5 !important;
+}
+#phone-app .vb.on,
+#phone-app .vb.main {
+  background: #313131 !important;
+  color: white !important;
+  border-color: #313131 !important;
+}
+#phone-app .vb.main {
+  width: 100%;
+  font-size: 14px !important;
+  padding: 12px !important;
+  margin: 6px 0;
+}
+#phone-app .vb.danger {
+  color: #983c39 !important;
+}
+#phone-app .vb:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+#phone-app .vrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ddd !important;
+  gap: 9px;
+  padding: 13px 8px !important;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#phone-app .vrow.chosen {
+  background: #ececec !important;
+  border-radius: 9px;
+  border-bottom: 1px solid #ccc !important;
+}
+#phone-app .vrow span:nth-last-child(2) {
+  flex: 1;
+}
+#phone-app .vmark {
+  border-radius: 12px;
+  background: #eee;
+  padding: 12px;
+}
+#phone-app .vsmall {
+  color: #6b6b6b;
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 5px 0;
+}
+#phone-app .vtext {
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-line;
+  margin: 10px 0;
+}
+#phone-app .grow,
+#vq {
+  flex: 1;
+  min-width: 0;
+}
+#phone-app .vh {
+  font-size: 15px;
+  margin: 12px 0;
+  flex: 1;
+}
+#phone-app .vname {
+  font-size: 22px;
+  line-height: 1.35;
+  margin: 6px 0;
+}
+#phone-app textarea,
+#vq {
+  font: inherit;
+  font-size: 13px;
+  padding: 11px;
+  color: #303030;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  background: #fafafa;
+  width: 100%;
+  resize: none;
+}
+#phone-app .dev-modes {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+}
+#phone-app .todo-card {
+  position: relative;
+  padding-right: 32px;
+}
+#phone-app .todo-card .item-more {
+  right: 0;
+}
+#phone-app .transcript {
+  user-select: text;
+}
+#phone-app .dev-beat {
+  overflow: hidden;
+}
+#phone-app .vrow svg {
+  flex-shrink: 0;
+}
+#preview-name {
+  max-width: 70%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1050px) {
+  .workspace-columns {
+    grid-template-columns: 215px minmax(322px, 1fr) minmax(300px, 1fr);
+    gap: 8px;
+    padding: 0 8px;
+  }
+  .workspace-header > div span {
+    display: none;
+  }
+}
+@media (max-width: 866px) {
+  html,
+  body {
+    min-width: 0 !important;
+    overflow: auto;
+  }
+  .prototype-workspace {
+    min-width: 0 !important;
+    grid-template-rows: auto minmax(0, 1fr) 24px;
+  }
+  .workspace-header {
+    padding: 10px;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .workspace-header h1 {
+    font-size: 14px;
+  }
+  .jumpv button {
+    padding: 5px 8px;
+  }
+  .workspace-columns {
+    min-width: 0;
+    grid-template-columns: minmax(200px, 1fr) minmax(320px, 1.6fr);
+    grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .preview-card {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .explanation-card {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .workspace-footer {
+    font-size: 9px;
+  }
+  .workspace-header > button {
+    padding: 5px;
+  }
+  .region-heading > span {
+    display: none;
+  }
+}
+#docs-panel .feature-card p,
+#docs-panel .expectation-list p {
+  font-size: 12px;
+  color: #626262;
+  line-height: 1.7;
+}
+#docs-panel .feature-card h3,
+#docs-panel .panel-section-title {
+  font-size: 13px;
+}
+#docs-panel .panel-purpose {
+  color: #555;
+}
+.tree-row .tree-page {
+  font-size: 12px;
+}
+.tree-row .tree-label {
+  color: #777;
+  font-size: 11px;
+}
+#phone-app .note-excerpt,
+#phone-app .note-meta,
+#phone-app .card-time,
+#phone-app .tiny {
+  color: #686868 !important;
+}
+#phone-app .dev-title-link,
+#phone-app .note-title,
+#phone-app .note-real-title,
+#phone-app .todo-title,
+.panel-page-heading h2 {
+  overflow-wrap: anywhere;
+}
+#phone-app .vbox .vb {
+  background-color: #fff !important;
+}
+#phone-app .vbox .vb.main,
+#phone-app .vbox .vb.on {
+  background: #343434 !important;
+}
+#phone-app .vbox .vrow {
+  padding: 3px !important;
+}
+#phone-app .dev-slider {
+  touch-action: pan-x;
+}
+#phone-app .app-scroll:has(#dev-eq-name) .dev-slider {
+  margin: 3px 0 !important;
+}
+#phone-app .app-scroll:has(#dev-eq-name) .dev-slider small {
+  display: none;
+}
+#phone-app .app-scroll:has(#dev-eq-name) .dev-slider input {
+  margin: 3px 0;
+}
+
+#phone-app .tiles4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 26px;
+}
+#phone-app .tile4 {
+  background: #f3f4f4;
+  padding: 20px 12px;
+  text-align: left;
+  font-size: 14px;
+  border-radius: 12px;
+}
+#phone-app .dev-product {
+  height: 153px;
+}
+#phone-app .dev-product img {
+  max-height: 120px;
+}
+#phone-app .dev-player {
+  display: none;
+}
+
+#phone-app .line6,
+#phone-app .wrap6,
+#phone-app .jump6,
+.batch6 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 9px 0;
+  font-size: 14px;
+}
+#phone-app .line6 > * {
+  min-width: 0;
+}
+#phone-app .line6 .field {
+  flex: 1;
+  margin: 0;
+}
+#phone-app .wrap6 {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+}
+#phone-app .jump6 {
+  width: 100%;
+  padding: 10px 0;
+  text-align: left;
+  margin: 0;
+  line-height: 1.5;
+  min-height: 42px;
+  border-bottom: 1px solid #e9eeeb;
+}
+#phone-app .jump6:last-child {
+  border: none;
+}
+#phone-app .jump6 small {
+  display: flex;
+  align-items: center;
+  color: #67736c;
+}
+#phone-app .jump6 svg,
+#phone-app .sixGrid svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+#phone-app .wide6 {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 44px;
+  margin: 10px 0;
+}
+#phone-app .vb {
+  white-space: normal;
+  line-height: 1.35;
+}
+#phone-app .vb:disabled {
+  opacity: 0.32;
+}
+#phone-app .grow,
+#phone-app .line6 .jump6 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#phone-app .inner6 input,
+#phone-app .inner6 textarea,
+#phone-app .vbody input,
+#phone-app .vbody textarea,
+#phone-app .vbody select {
+  font: inherit;
+  background: #f5f6f5;
+  border-radius: 9px;
+  border: 1px solid #e0e5e2;
+  padding: 11px 8px;
+  width: 100%;
+  min-width: 0;
+  color: #15251f;
+  font-size: 14px;
+}
+#phone-app textarea {
+  resize: none;
+  min-height: 78px;
+}
+#phone-app .sixGrid,
+.pair6 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 9px 0;
+}
+#phone-app .sixTile,
+#phone-app .sixMemo,
+.sixNote,
+#phone-app .pair6 .jump6 {
+  background: white;
+  padding: 13px;
+  border-radius: 14px;
+  text-align: left;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#phone-app .sixTile span,
+#phone-app .sixMemo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#phone-app .sixTile span {
+  margin-bottom: 6px;
+}
+#phone-app .sixTile b,
+.sixMemo b {
+  font-size: 15px;
+}
+#phone-app .sixTile small,
+.sixMemo small {
+  display: block;
+  color: #65736f;
+  font-size: 12px;
+  margin-top: 4px;
+}
+#phone-app .sixMemo {
+  grid-column: span 2;
+  background: #ecf2ee;
+  border: 1px solid #d4e3da;
+}
+#phone-app .sixMemo button:first-child {
+  flex: 1;
+  text-align: left;
+}
+#phone-app .sixBubble {
+  background: #2d5142;
+  color: white;
+  padding: 9px 13px;
+  border-radius: 22px;
+  font-size: 13px;
+}
+#phone-app .dev-modes {
+  display: flex;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 6px 0;
+  scrollbar-width: thin;
+}
+#phone-app .dev-modes button {
+  flex: 0 0 65px;
+}
+#phone-app .dev-modes button span {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: #f0f2f1;
+  margin: 0 auto 6px;
+}
+#phone-app .dev-modes button.selected span {
+  background: #375848;
+  color: white;
+}
+#phone-app .dev-modes small {
+  display: block;
+  max-width: 68px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sixEq {
+  display: flex;
+  justify-content: space-around;
+  padding: 15px 0;
+}
+.sixEq label {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #607269;
+}
+.sixEq b {
+  font-size: 18px;
+  color: #27543e;
+}
+.sixEq input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 28px;
+  height: 202px;
+  touch-action: none;
+  accent-color: #355946;
+}
+#phone-app .app-scroll:has(.sixEq) {
+  overflow: hidden;
+}
+#phone-app .app-scroll:has(.sixEq) .dev-card {
+  padding: 12px;
+}
+#phone-app .sixNote {
+  font-size: 14px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.sixNote strong {
+  font-size: 16px;
+}
+.sixNote p {
+  margin: 6px 0;
+}
+.snap6 {
+  font-size: 13px;
+  background: #eef3ef;
+  color: #335344;
+  padding: 9px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+.sixResult {
+  white-space: pre-line;
+  line-height: 1.7;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#phone-app .more6 {
+  font-weight: bold;
+  font-size: 14px;
+  padding: 5px;
+  letter-spacing: 1px;
+}
+.sw6 {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  margin: 8px 0;
+  touch-action: pan-y;
+  user-select: none;
+}
+.front6 {
+  position: relative;
+  background: white;
+  display: flex;
+  align-items: flex-start;
+  padding: 13px 10px;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.65;
+  transition: transform 0.16s;
+}
+.rail6 {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  width: 135px;
+}
+.rail6:has(button:nth-child(3)) {
+  width: 204px;
+}
+.rail6 button {
+  flex: 1;
+  background: #ddebe4;
+  font-size: 12px;
+}
+.rail6 button:last-child {
+  background: #fae1dc;
+  color: #923b29;
+}
+.open6 .front6 {
+  transform: translateX(-135px);
+}
+.open6:has(.rail6 button:nth-child(3)) .front6 {
+  transform: translateX(-204px);
+}
+#phone-app .dot6 {
+  border: 1.5px solid #547361;
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+}
+.dot6.done {
+  background: #355946;
+  color: white;
+}
+#phone-app .src6,
+#phone-app .link6 {
+  font-size: 12px;
+  color: #446c59;
+  text-align: left;
+  line-height: 1.6;
+  padding: 6px 0;
+}
+#phone-app .link6 {
+  font-size: 14px;
+}
+#phone-app .picked6 {
+  color: #2c6248;
+  font-weight: 600;
+}
+.batch6 {
+  padding: 0 14px;
+}
+.quick6 {
+  height: 355px;
+  overflow: auto;
+}
+#phone-app .app-sheet {
+  max-height: 86%;
+  overflow-y: auto;
+}
+#phone-app .app-sheet .sheet-title {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 2;
+}
+#phone-app .vbox,
+#phone-app .vb {
+  overflow-wrap: anywhere;
+}
+#phone-app .record-tabs {
+  display: flex;
+}
+#phone-app .record-tabs button {
+  flex: 1;
+}
+#phone-app .app-nav .nav-side:last-child {
+  overflow: visible;
+}
+#phone-app .app-nav h2 {
+  font-size: 17px;
+}
+#phone-app .dev-product img {
+  height: 104px;
+  object-fit: contain;
+}
+#phone-app .dev-product {
+  min-height: 0;
+  padding: 5px;
+}
+#lab6 {
+  padding: 7px 4px;
+  font-size: 12px;
+  text-align: center;
+  color: #496458;
+  background: #edf3ef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#lab6 select {
+  background: white;
+  border: 1px solid #cadad1;
+  padding: 4px;
+  border-radius: 6px;
+  color: #314638;
+  max-width: 145px;
+  font-size: 12px;
+}
+.preview-card:has(#lab6) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.pending-note {
+  font-style: italic;
+}
+#phone-app .vbody {
+  padding-bottom: 25px;
+}
+#phone-app .app-sheet .field {
+  display: block;
+  margin-bottom: 10px;
+}
+#phone-app .app-sheet .field strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+#phone-app .dev-modes {
+  flex-wrap: nowrap !important;
+  justify-content: flex-start;
+  display: flex !important;
+  gap: 10px;
+  scrollbar-width: none;
+}
+#phone-app .dev-modes button {
+  flex: 0 0 64px !important;
+}
+#phone-app .sixEq input {
+  height: 156px !important;
+}
+#phone-app .app-scroll:has(.sixEq) .device-page {
+  padding-bottom: 0;
+}
+#phone-app .sixTile,
+.sixNote,
+#phone-app .pair6 .jump6,
+.front6 {
+  background: #f5f7f6;
+  border: 1px solid #e9eeeb;
+}
+#phone-app .note-label-row button {
+  white-space: nowrap;
+  flex: none;
+}
+#phone-app .sixTile b {
+  display: block;
+}
+#phone-app .line6 input + button {
+  flex: none;
+}
+#phone-app .dev-product img {
+  transform: scale(1.32);
+}
+#phone-app .sixNote .more6 {
+  flex: none;
+}
+#phone-app .vb svg {
+  height: 16px;
+  width: 16px;
+  vertical-align: middle;
+}

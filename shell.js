@@ -14,7 +14,8 @@
           "'": "&#39;",
         })[c],
     );
-  const arrow = glyph("ChevronRight");
+  const arrow =
+    '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
   let currentPage = "device",
     context = {},
     search = "",
@@ -51,7 +52,7 @@
           },
           {
             id: "notes",
-            label: "随心记录",
+            label: "随心记",
             page: "notes",
             children: [
               { id: "noteDetail", label: "随心记详情", page: "noteDetail" },
@@ -70,87 +71,35 @@
       },
     ];
   function getDoc() {
-    const base = docs()[currentPage] || {
-      title: context.title || "设备功能",
-      level: "设备页",
-      purpose: "查看和设置当前设备功能。",
-      path: ["设备页", context.title || "设备功能"],
-      features: [],
-      expectations: ["设置结果应清晰可见，操作后及时反馈。"],
-      next: [{ label: "返回设备首页", page: "device" }],
-      rules: ["当前为流程演示，不连接真实耳机。"],
-    };
-    const d = {
-      ...base,
-      features: [...(base.features || [])],
-      next: [...(base.next || [])],
-      rules: [...(base.rules || [])],
-      path: [...(base.path || [])],
-    };
-    const demo = window.MH_DEMO;
-    if (currentPage === "overview" && demo)
-      d.title =
-        { all: "全部运动总览", run: "跑步运动总览", swim: "游泳运动总览" }[
-          demo.ui.overviewType
-        ] || d.title;
-    if (currentPage === "noteDetail" && demo) {
-      const n = demo.data.notes.find((n) => n.id === demo.ui.note);
-      if (n) {
-        d.title = n.title;
-        if (!n.sport) d.next = d.next.filter((n) => n.page !== "sportDetail");
-      }
-    }
-    if (currentPage === "sportDetail" && demo) {
-      const s = demo.data.sports.find((s) => s.id === demo.ui.sport);
-      if (s?.type === "swim") {
-        d.title = "游泳详情";
-        d.purpose = "回顾一次泳池游泳的距离、配速、时长和基础指标。";
-        d.features = [
-          {
-            title: "游泳数据",
-            desc: "展示距离、每 100 米配速、时长、心率、消耗和泳池长度。",
-          },
-          {
-            title: "收藏与空状态",
-            desc: "可以收藏当前运动；本例没有语音记录，不展示录音标记和 AI 待办。",
-          },
-        ];
-        d.expectations = [
-          "用户能清楚回顾本次游泳表现，数据与跑步使用各自适合的单位。",
-        ];
-        d.next = [{ label: "返回运动记录", page: "records" }];
-        d.rules = ["游泳为基础示例，不代表完整复刻 ORCA 既有能力。"];
-      } else if (s && !s.notes.length) {
-        d.features = d.features.filter(
-          (f) =>
-            !["路线与录音标记", "AI 待办与灵感", "回看同一条语音"].includes(
-              f.title,
-            ),
-        );
-        d.features.push({
-          title: "无录音状态",
-          desc: "本次运动没有随心记，展示空状态；室内跑不显示 GPS 路线。",
-        });
-        d.next = d.next.filter(
-          (n) => !["mapView", "noteDetail"].includes(n.page),
-        );
-      }
-    }
-    if (currentPage === "platforms") {
-      const music = window.MH_DEVICE?.state?.platformGroup === "music";
-      d.title = music ? "绑定音乐平台" : "绑定运动平台";
-      d.path = ["设备页", d.title];
-    }
-    if (currentPage === "platformDetail") {
-      const p = window.MH_DEVICE?.state?.platform;
-      d.title = p === "Garmin" ? "佳明 Garmin" : p || d.title;
-      d.path = ["设备页", "平台连接", d.title];
-    }
-    return d;
+    return docs()[currentPage] || docs().device;
   }
   function navigate(page, id, group, overviewType, action) {
     const demo = window.MH_DEMO;
-    if (group && page === "platforms" && window.MH_DEVICE?.state)
+    if (page === "sports6") page = "records";
+    if (page === "platformDetail") {
+      demo.ui.platform = "Garmin";
+      demo.ui.auth = null;
+    }
+    if (page === "exportV" && demo) {
+      let u = demo.ui,
+        prior = u.ex;
+      u.ex = {
+        kind: "note",
+        id: u.note,
+        ...structuredClone(
+          demo.data.pref || { to: "ChatGPT", fields: ["转写稿"] },
+        ),
+      };
+      if (
+        currentPage === "book" ||
+        (currentPage === "exportV" && prior?.kind === "book")
+      ) {
+        u.ex.kind = "book";
+        u.ex.id = u.bookId || demo.data.books[0]?.id;
+      }
+    }
+    if (page === "bookEdit" && demo) demo.ui.draft = null;
+    if (group && window.MH_DEVICE?.state)
       window.MH_DEVICE.state.platformGroup = group;
     if (demo && !id && currentPage === "sportDetail" && page === "noteDetail")
       id = demo.data.sports.find((s) => s.id === demo.ui.sport)?.notes[0];
@@ -172,66 +121,39 @@
       window.MH_DEVICE.go(page);
     if (demo && demo.ui.page === page && overviewType && page === "overview")
       demo.handle("type-select", { dataset: { type: overviewType } });
-    if (demo && demo.ui.page === page && action)
-      demo.handle(action, { dataset: {} });
+    if (demo && demo.ui.page === page && action) {
+      if (action.startsWith("pickTarget")) {
+        demo.ui.ex.to = [
+          "Notion",
+          "Google Keep",
+          "Apple Notes",
+          "Todoist",
+          "Google Tasks",
+          "Google Calendar",
+          "ChatGPT",
+          "Claude",
+          "WorkBuddy",
+        ][+action.slice(10)];
+        demo.render();
+      } else demo.handle(action, { dataset: {} });
+    }
   }
-  let docMode = "detail";
+  function pathTrail() {
+    const history = window.MH_DEMO?.ui?.history || [];
+    let pages = [...history.map((s) => s.page), currentPage]
+      .filter((p) => docs()[p])
+      .filter((p, i, a) => !i || p !== a[i - 1]);
+    pages = visited;
+    const recent = pages.slice(-4);
+    return `<div class="browsing-trail"><div class="trail-caption"><span>本次浏览路径</span><small>实际跳转${pages.length > 4 ? " · 最近 4 步" : ""}</small></div><div class="trail-steps">${pages.length > 4 ? '<span class="trail-ellipsis">…</span>' : ""}${recent.map((p, i) => `${i ? arrow : ""}<span class="trail-chip ${i === recent.length - 1 ? "current" : ""}">${esc(docs()[p]?.title || p)}</span>`).join("")}</div></div>`;
+  }
   function renderPanel(changed) {
+    if (!panel) return;
     const scroll = panel.scrollTop,
-      d = getDoc();
-    const featureIcons = [
-      "PanelTop",
-      "Bluetooth",
-      "AudioLines",
-      "NotebookPen",
-      "MonitorSmartphone",
-    ];
-    const title = context.title || d.title;
-    const follow = (page, label, id, attrs = "") =>
-      `<button class="jump" data-panel-go="${esc(page)}" ${id ? 'data-panel-id="' + esc(id) + '"' : ""} ${attrs}>${esc(label)}${glyph("ArrowUpRight")}</button>`;
-    const itemIcons = [
-      "MousePointerClick",
-      "Layers",
-      "SlidersHorizontal",
-      "CircleCheck",
-      "SquarePen",
-      "Info",
-    ];
-    const list = d.features
-      .map(
-        (f, i) =>
-          `<article><div class="sign">${glyph((currentPage === "device" ? featureIcons : itemIcons)[i] || "CircleDot", "outline")}</div><div><h4>${esc(f.title)}</h4><p>${esc(f.desc)}</p></div></article>`,
-      )
-      .join("");
-    const details = `<section class="intro"><div class="doc-title"><h2>${esc(title)}</h2><span>${esc(d.level.split(" · ")[0])}</span></div><p>${esc(d.purpose)}</p>${d.path.length > 1 ? `<div class="crumbs">${d.path.map(esc).join(arrow)}</div>` : ""}</section>
-    <section class="features"><h3>功能与交互</h3>${list}</section>
-    <section class="intent"><h3>${glyph("Target", "fill")}产品预期</h3>${(
-      d.expectations || [d.expectation]
-    )
-      .filter(Boolean)
-      .map((x) => `<p>${esc(x)}</p>`)
-      .join("")}</section>
-    ${d.pending ? `<p class="pending">待明确 · ${esc(d.pending)}</p>` : ""}
-    ${d.next.length ? `<section class="links"><h3>相关页面</h3><div>${d.next.map((n) => follow(n.page, n.label, n.id, n.page === "platforms" ? 'data-panel-group="' + (n.label.includes("音乐") ? "music" : "sport") + '"' : "")).join("")}</div></section>` : ""}
-    <details><summary>演示约定与说明 ${glyph("ChevronDown")}</summary>${d.rules.map((x) => `<p>${esc(x)}</p>`).join("")}<p>音频、日历、平台授权和设备连接均为模拟。原型依据 11/13 需求表、补充修改意见及设计稿整理，待明确内容仅供评审。</p></details>`;
-    const trail = `<section class="history"><h3>最近访问</h3>${visited
-      .slice()
-      .reverse()
-      .map(
-        (x, i) =>
-          `<div class="step ${i ? "" : "now"}">${follow(x.page, x.title, x.id, `data-panel-group="${esc(x.group)}" data-overview-type="${esc(x.type)}"`)}${!i ? "<small>当前</small>" : ""}</div>`,
-      )
-      .join("")}</section>`;
-    const html = docMode === "detail" ? details : trail;
-    if (panel.innerHTML !== html)
-      morphdom(panel, `<div id="docs-panel">${html}</div>`, {
-        childrenOnly: true,
-        onBeforeElUpdated(from, to) {
-          if (from.tagName === "DETAILS" && from.open && !changed)
-            to.open = true;
-          return !from.isEqualNode(to);
-        },
-      });
+      d = getDoc(),
+      title = typeof context.title === "string" ? context.title : d.title;
+    document.getElementById("preview-name").textContent = title;
+    panel.innerHTML = `<div class="panel-page-heading"><h2>${esc(title)}</h2><span class="panel-level">${esc(d.level?.split(" · ")[0] || "当前页面")}</span></div><p class="panel-purpose">${esc(d.purpose)}</p><div class="panel-section-title">页面归属与层级<span>静态结构</span></div><nav class="panel-breadcrumb" aria-label="当前页面层级">${d.path.map((p, i) => `${i ? arrow : ""}${i === d.path.length - 1 ? `<strong>${esc(p)}</strong>` : `<span>${esc(p)}</span>`}`).join("")}</nav>${pathTrail()}<div class="panel-section-title">本页功能与交互<span>在手机中操作</span></div><div class="feature-list">${d.features.map((f, i) => `<article class="feature-card"><span class="feature-number">${String(i + 1).padStart(2, "0")}</span><div><h3>${esc(f.title)}</h3><p>${esc(f.desc)}</p></div></article>`).join("")}</div><div class="panel-section-title">产品预期<span>希望用户获得什么</span></div><div class="expectation-list">${(d.expectations || [d.expectation || "用户能理解当前信息，并清楚地完成下一步操作。"]).map((e) => `<p>${esc(e)}</p>`).join("")}</div>${d.pending ? `<div class="pending-note">待明确：${esc(d.pending)}</div>` : ""}${d.next.length ? `<div class="panel-section-title">本页相关跳转<span>点击快捷预览</span></div><div class="next-page-list">${d.next.map((n) => `<button type="button" class="next-page-button" data-panel-go="${esc(n.page)}" ${n.id ? `data-panel-id="${esc(n.id)}"` : ""}>${esc(n.label)}${arrow}</button>`).join("")}</div>` : ""}<details class="rules-disclosure"><summary>演示约定与说明</summary>${d.rules.map((r) => `<p>${esc(r)}</p>`).join("")}<p>音频、日历、平台授权和耳机设置均为演示，不调用真实服务。尚未明确的规则不作为正式需求定稿。</p></details><div class="source-note">MH  ·  V6　交互评审</div></div>`;
     panel.scrollTop = changed ? 0 : scroll;
   }
   function hasCurrent(node) {
@@ -255,6 +177,12 @@
       my: "我的",
     };
     const score = (n) =>
+      (n.id === currentPage + "-root" ? 100 : 0) +
+      (n.action?.startsWith("pickTarget")
+        ? n.label === window.MH_DEMO?.ui.ex?.to
+          ? 60
+          : -50
+        : 0) +
       (n.label === preferred[currentPage] ? 50 : 0) +
       (n.group
         ? n.group === window.MH_DEVICE?.state?.platformGroup
@@ -280,34 +208,16 @@
       (node.children || []).some(matches)
     );
   }
-  const sectionIcons = {
-    device: "Headphones",
-    records: "ChartNoAxesColumn",
-    tags: "Tags",
-    my: "UserRound",
-  };
   function nodeHtml(node, depth = 0) {
     if (!matches(node)) return "";
-    const kids = node.children || [],
+    const children = node.children || [],
       active = node.id === activeTreeId,
-      ancestor = kids.some(hasCurrent),
+      ancestor = children.some(hasCurrent),
       open = search ? true : opened.has(node.id);
-    const toggle = `data-tree-toggle="${esc(node.id)}" aria-expanded="${!!open}"`;
-    const target = node.page
-      ? `data-panel-go="${esc(node.page)}" data-panel-id="${esc(node.record || "")}" data-panel-group="${esc(node.group || "")}" data-overview-type="${esc(node.overviewType || "")}" data-panel-action="${esc(node.action || "")}"`
-      : kids.length
-        ? toggle
-        : "";
-    const tag = target ? "button" : "span";
-    const marker =
-      depth === 0
-        ? glyph(sectionIcons[node.page], active || ancestor ? "fill" : "outline")
-        : "<i></i>";
-    return `<div class="branch depth-${depth}"><div class="tree-row ${active ? "current" : ""} ${ancestor ? "ancestor" : ""} ${node.page ? "route" : ""}">
-      <${tag} class="tree-name" ${target} ${active ? 'aria-current="page"' : ""} title="${esc(node.description || node.label)}">${marker}<span>${esc(node.label)}</span></${tag}>
-      ${node.pending ? "<small>待明确</small>" : node.supplement ? "<small>补充</small>" : ""}
-      ${kids.length ? `<button class="tree-toggle" ${toggle} aria-label="${open ? "收起" : "展开"}${esc(node.label)}">${glyph("ChevronRight")}</button>` : ""}
-    </div>${kids.length && open ? `<div class="subtree">${kids.map((c) => nodeHtml(c, depth + 1)).join("")}</div>` : ""}</div>`;
+    const label = node.page
+      ? `<button class="tree-page" type="button" data-panel-go="${esc(node.page)}" ${node.record ? `data-panel-id="${esc(node.record)}"` : ""} ${node.group ? `data-panel-group="${esc(node.group)}"` : ""} ${node.overviewType ? `data-overview-type="${esc(node.overviewType)}"` : ""} ${node.action ? `data-panel-action="${esc(node.action)}"` : ""} ${active ? 'aria-current="page"' : ""}>${esc(node.label)}</button>`
+      : `<span class="tree-label" ${node.description ? `title="${esc(node.description)}"` : ""}>${esc(node.label)}</span>`;
+    return `<div class="tree-item tree-level-${Math.min(depth, 4)}"><div class="tree-row ${active ? "current" : ""} ${ancestor ? "parent-current" : ""}">${children.length ? `<button type="button" class="tree-toggle ${open ? "open" : ""}" data-tree-toggle="${esc(node.id)}" aria-expanded="${open}" aria-label="${open ? "收起" : "展开"}${esc(node.label)}">▶</button>` : '<span class="tree-indent">·</span>'}${label}${node.pending ? '<span class="tree-badge pending">待明确</span>' : node.supplement ? '<span class="tree-badge">补充</span>' : ""}${active ? '<span class="tree-current-dot"></span>' : ""}</div>${children.length && open ? `<div class="tree-children">${children.map((c) => nodeHtml(c, depth + 1)).join("")}</div>` : ""}</div>`;
   }
   function renderTree() {
     if (tree) {
@@ -329,23 +239,8 @@
     const changed = page !== currentPage;
     currentPage = page;
     context = newContext || {};
-    const same =
-      lastPage === page &&
-      visited[visited.length - 1]?.title === (context.title || getDoc().title);
-    if (same) return;
-    if (lastPage === page && page === "overview") visited.pop();
-    {
-      visited.push({
-        page,
-        title: context.title || getDoc().title,
-        id: {
-          sportDetail: window.MH_DEMO?.ui.sport,
-          noteDetail: window.MH_DEMO?.ui.note,
-          meetingDetail: window.MH_DEMO?.ui.meeting,
-        }[page],
-        group: window.MH_DEVICE?.state.platformGroup,
-        type: window.MH_DEMO?.ui.overviewType,
-      });
+    if (lastPage !== page) {
+      visited.push(page);
       visited = visited.slice(-20);
       lastPage = page;
     }
@@ -356,47 +251,19 @@
     if (changed && !search)
       tree
         ?.querySelector?.(".tree-row.current")
-        ?.scrollIntoView({
-          block: "nearest",
-          behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
-            ? "instant"
-            : "smooth",
-        });
+        ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
   document.addEventListener("click", (event) => {
     const jump = event.target.closest("[data-panel-go]");
     if (jump) {
       closeWings();
-      const label = jump.textContent.trim();
-      const d = jump.dataset;
-      if (
-        d.panelGo === "onboarding" &&
-        label.endsWith("新手引导") &&
-        label !== "新手引导"
-      )
-        window.MH_DEVICE.state.guide = label.replace("新手引导", "");
       navigate(
-        d.panelGo,
-        d.panelId,
-        d.panelGroup,
-        d.overviewType,
-        d.panelAction,
+        jump.dataset.panelGo,
+        jump.dataset.panelId,
+        jump.dataset.panelGroup,
+        jump.dataset.overviewType,
+        jump.dataset.panelAction,
       );
-      const anchor = {
-        播放器: ".dev-player",
-        演示条件: ".dev-section-title",
-        杜比音效: ".dev-switch",
-        音效模式: ".dev-options",
-      }[label];
-      if (anchor)
-        document
-          .querySelector("#phone-app " + anchor)
-          ?.scrollIntoView({
-            block: "center",
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-              ? "instant"
-              : "smooth",
-          });
       return;
     }
     const toggle = event.target.closest("[data-tree-toggle]");
@@ -416,128 +283,60 @@
           walk(n.children || []);
         });
       walk(treeData());
-      const expand = all.dataset.treeExpand === "none";
-      all.dataset.treeExpand = expand ? "all" : "none";
-      all.title = expand ? "全部展开" : "全部收起";
-      all.setAttribute("aria-label", all.title);
-      all.innerHTML = glyph(expand ? "ChevronsUpDown" : "ChevronsDownUp");
       renderTree();
       return;
+    }
+    if (event.target.closest('[data-shell-action="reset"]')) {
+      closeWings();
+      visited = [];
+      lastPage = null;
+      search = "";
+      document.getElementById("tree-search").value = "";
+      opened.clear();
+      opened.add("device-root");
+      opened.add("records-root");
+      window.resetDemo?.();
     }
   });
   document.getElementById("tree-search")?.addEventListener("input", (event) => {
     search = event.target.value.trim().toLowerCase();
     renderTree();
   });
-  const stage = document.querySelector(".stage");
-  const body = document.body;
-  const small = matchMedia(
-    "(max-width: 700px), (pointer:coarse) and (max-height:520px)",
-  );
-  const focusButton = document.querySelector("[data-focus]");
-  function fitPhone() {
-    if (small.matches) return;
-    const scale = Math.min(
-      (stage.clientWidth - 48) / 410,
-      (stage.clientHeight - 54) / 850,
-      1.18,
-    );
-    document.documentElement.style.setProperty(
-      "--phone-scale",
-      Math.max(0.25, scale).toFixed(4),
-    );
-  }
-  new ResizeObserver(fitPhone).observe(stage);
-  fitPhone();
   function closeWings() {
-    delete body.dataset.wing;
+    document.body.removeAttribute("data-wing");
   }
-  window.addEventListener("resize", () => {
-    if (innerWidth > 1120) closeWings();
+  document.querySelectorAll("button[data-wing]").forEach((button) => {
+    button.onclick = () => {
+      document.body.dataset.wing = button.dataset.wing;
+    };
   });
-  function focusMode() {
-    const on = body.classList.toggle("focus-mode");
-    closeWings();
-    focusButton.innerHTML =
-      glyph(on ? "Minimize" : "Maximize") +
-      "<span>" +
-      (on ? "退出专注" : "专注模式") +
-      "</span>";
-    focusButton.setAttribute("aria-pressed", on);
-    fitPhone();
-  }
-  const resetBox = document.getElementById("reset");
-  resetBox.addEventListener("close", () => {
-    if (resetBox.returnValue !== "reset") return;
-    visited = [];
-    lastPage = null;
-    search = "";
-    document.getElementById("tree-search").value = "";
-    opened.clear();
-    opened.add("device-root");
-    opened.add("records-root");
-    closeWings();
-    document.querySelector('[data-doc="detail"]').click();
-    const expand = document.querySelector("[data-tree-expand]");
-    expand.dataset.treeExpand = "all";
-    expand.title = "全部展开";
-    expand.setAttribute("aria-label", expand.title);
-    expand.innerHTML = glyph("ChevronsUpDown");
-    window.resetDemo();
-    tree.scrollTop = 0;
-  });
-  document.addEventListener("click", (e) => {
-    const button = e.target.closest("button");
-    if (!button) return;
-    if (button.hasAttribute("data-reset")) {
-      resetBox.returnValue = "";
-      resetBox.showModal();
-    }
-    if (button === focusButton) focusMode();
-    if (button.dataset.open) {
-      if (
-        button.closest(".phone-tools") &&
-        body.classList.contains("focus-mode")
-      )
-        focusMode();
-      if (button.dataset.open === "right" && innerWidth > 1120)
-        body.classList.remove("hide-info");
-      else body.dataset.wing = button.dataset.open;
-    }
-    if (button.hasAttribute("data-close") || button.id === "veil") {
-      if (innerWidth > 1120 && button.closest(".right"))
-        body.classList.add("hide-info");
-      closeWings();
-    }
-    if (button.dataset.doc) {
-      docMode = button.dataset.doc;
-      document
-        .querySelectorAll("[data-doc]")
-        .forEach((b) => b.classList.toggle("chosen", b === button));
-      renderPanel(true);
-    }
-  });
-  document.addEventListener("keydown", (e) => {
-    if (resetBox.open) return;
-    if (e.key === "Escape") {
-      if (body.dataset.wing) closeWings();
-      else if (document.querySelector(".sheet-host>div:not(.leaving)"))
+  document.getElementById("veil").onclick = closeWings;
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (document.body.dataset.wing) closeWings();
+      else if (document.querySelector(".sheet-host [role=dialog]"))
         document.querySelector('.sheet-host [aria-label="关闭弹层"]')?.click();
-      else if (body.classList.contains("focus-mode")) focusMode();
-      else if (document.activeElement.id === "tree-search") {
-        document.activeElement.value = "";
-        search = "";
-        renderTree();
-        document.activeElement.blur();
-      } else if (window.MH_DEMO?.ui.history.length) window.MH_DEMO.back();
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      if (body.classList.contains("focus-mode")) focusMode();
-      if (innerWidth <= 900) body.dataset.wing = "left";
-      document.getElementById("tree-search").select();
+      else if (window.MH_DEMO?.ui.history.length) window.MH_DEMO.back();
     }
   });
+  const stage = document.querySelector(".phone-stage");
+  function fitPhone() {
+    if (stage) {
+      const scale = Math.min(
+        (stage.clientWidth - 32) / 410,
+        (stage.clientHeight - 30) / 850,
+        1.12,
+      );
+      document.documentElement.style.setProperty(
+        "--phone-scale",
+        Math.max(0.3, scale).toFixed(4),
+      );
+    }
+  }
+  if (stage && typeof ResizeObserver !== "undefined")
+    new ResizeObserver(fitPhone).observe(stage);
+  window.addEventListener("resize", fitPhone);
+  fitPhone();
   window.refreshStructure = () => {
     openParents();
     renderTree();

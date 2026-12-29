@@ -322,3 +322,38 @@ function wireSwitches(app) {
   document.addEventListener("pointercancel", finish);
 }
 wireSwitches(document.getElementById("phone-app"));
+
+// Touch and trackpad scrolling are native. Mouse users can grab the sound presets.
+function wirePresets(app) {
+  let drag;
+  app.addEventListener("pointerdown", (e) => {
+    const strip = e.target.closest(".dev-modes");
+    if (!strip || e.pointerType !== "mouse" || e.button !== 0) return;
+    drag = {
+      strip,
+      id: e.pointerId,
+      x: e.clientX,
+      left: strip.scrollLeft,
+      scale: strip.getBoundingClientRect().width / strip.offsetWidth,
+    };
+  });
+  app.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { strip, x, left, scale } = drag;
+    if (!drag.active) {
+      if (Math.abs(x - e.clientX) < 5) return;
+      drag.active = true;
+      strip.setPointerCapture(e.pointerId);
+      strip.classList.add("tracking");
+    }
+    strip.scrollLeft = left + (x - e.clientX) / scale;
+  });
+  function finish(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.active) drag.strip.classList.remove("tracking");
+    drag = null;
+  }
+  document.addEventListener("pointerup", finish);
+  document.addEventListener("pointercancel", finish);
+}
+wirePresets(document.getElementById("phone-app"));

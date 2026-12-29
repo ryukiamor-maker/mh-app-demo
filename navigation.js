@@ -177,6 +177,8 @@ function installBackSwipe(surface, screen, reduced, getUI, back, previewPage) {
       img.src = images[img.dataset.art];
     surface.append(frame);
     frame.querySelector(".app-scroll").scrollTop = entry.scroll;
+    const modes = frame.querySelector(".dev-modes");
+    if (modes) modes.scrollLeft = entry.modes || 0;
     for (const slider of frame.querySelectorAll("input[type=range]"))
       paintRange(slider);
     const active = frame.querySelector(".record-tabs .active");
@@ -213,7 +215,7 @@ function installBackSwipe(surface, screen, reduced, getUI, back, previewPage) {
       surface.classList.contains("has-dock") ||
       !snapshots.has(parent()) ||
       e.target.closest(
-        ".map-canvas,.swipe-card,input,select,textarea,.dev-switch-button",
+        ".map-canvas,.swipe-card,.sw6,.dev-modes,input,select,textarea,.dev-switch-button",
       )
     )
       return;
